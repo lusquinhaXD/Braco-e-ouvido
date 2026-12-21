@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Estúdio de Loop</title>
+<meta name="claude:search" content="Gravador de loops com quatro pistas para treinar com o próprio instrumento. Grava pelo microfone no tempo do metrônomo, permite gravar por cima e calibrar a sincronia.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Bricolage+Grotesque:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;--bg:#EDE3D0;--sf:#F6EFE0;--ink:#1A1512;--mute:#6B5D50;--ln:#C9B998;--br:#9A6F1C;--red:#9E1B24;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#16100E;--sf:#241915;--ink:#EDE3D0;--mute:#A8998A;--ln:#3A2B24;--br:#D4A24C;--red:#C62B35}}
+:root[data-theme=dark]{--bg:#16100E;--sf:#241915;--ink:#EDE3D0;--mute:#A8998A;--ln:#3A2B24;--br:#D4A24C;--red:#C62B35}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 'Bricolage Grotesque',system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:14px}
+h1{font:800 2.8rem/.95 'Big Shoulders Display',Impact,sans-serif;margin:4px 0 10px}
+button,select,input{font:inherit;color:inherit}
+button,select{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:9px 12px;cursor:pointer}
+button:disabled,select:disabled{opacity:.4}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.main{background:var(--red);color:#F6EFE0;border:0;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;margin:14px 0}
+.pad{display:block;width:100%;aspect-ratio:1;padding:0;border:0;border-radius:50%;background:none;touch-action:manipulation}
+canvas{width:100%;height:100%;display:block}
+.tools{display:flex;gap:4px;justify-content:center;margin-top:6px}
+.tools button{padding:6px 8px;font-size:.8rem}
+.grid input{width:100%;accent-color:var(--br)}
+#msg{min-height:2.8em;color:var(--br);font-weight:700}
+.box{border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin:10px 0;color:var(--ink)}.box p{margin:4px 0 8px;color:var(--mute)}
+details{border-top:1px solid var(--ln);padding-top:10px;color:var(--mute)}
+input[type=range]{accent-color:var(--br)}
+button:focus-visible{outline:3px solid var(--br)}
+</style></head><body><main>
+<div class="row">
+<label>BPM <button id="bm" aria-label="menos BPM">−</button> <b id="bpm">80</b> <button id="bp" aria-label="mais BPM">+</button></label>
+<select id="mode" aria-label="Modo de tempo"><option value="met">Com metrônomo</option><option value="free">Livre: a 1ª gravação define o loop</option></select>
+<select id="bars" aria-label="Tamanho do loop"><option value="1">1 compasso</option><option value="2" selected>2 compassos</option><option value="4">4 compassos</option><option value="8">8 compassos</option></select>
+<button id="met" aria-pressed="true">Metrônomo ligado</button>
+</div>
+<div class="row"><button id="all" class="main" disabled>Parar tudo</button></div>
+<div id="msg" role="status">Toque num círculo para gravar. Há um compasso de contagem.</div>
+<div class="grid" id="grid"></div>
+<details open><summary>Sincronia e entrada de áudio</summary>
+<p>Escolha um jeito de acertar o atraso do seu aparelho. Só precisa fazer uma vez.</p>
+<div class="box"><b>Opção 1: rápido, sem montar nada</b><p>Usa o atraso que o próprio aparelho informa. É o que o app já faz sozinho na primeira vez. Não precisa de som nenhum.</p><button id="est">Usar estimativa do aparelho</button></div>
+<div class="box"><b>Opção 2: medir com o alto-falante</b><p>Aumente o volume e deixe o microfone ouvir o alto-falante (com fone, encoste-o no microfone). O app toca cliques e mede sozinho.</p><button id="cal">Calibrar automático</button></div>
+<div class="box"><b>Opção 3: manual</b><p>Se o automático falhar: grave um teste tocando junto com os cliques, ouça o resultado e mexa no ajuste até o som cair em cima do clique. Se soa depois do clique, diminua; se soa antes, aumente.</p><div class="row"><button id="rec">1. Gravar teste</button><button id="hear" disabled>2. Ouvir teste</button></div></div>
+<div class="row"><span>Ajuste atual: <b id="lv"></b></span></div>
+<input id="lat" type="range" min="0" max="500" style="width:100%" aria-label="Ajuste de atraso em milissegundos">
+<div class="row"><select id="dev" aria-label="Entrada de áudio" style="max-width:100%"><option value="">Entrada padrão</option></select></div>
+<p>Use fone para o metrônomo não entrar na gravação. No teclado ou pedal, as teclas 1 a 4 acionam as pistas e o espaço para tudo.</p>
+</details>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let C,stream,src,node,sink,ring,got=0,T0=0,run=false,L=0,bpm=80,met=true,beat=0,busy=false;
+let lat=120;try{lat=+(localStorage.getItem('lat')??120)}catch(e){}
+let done=false;try{done=localStorage.getItem('lat')!==null}catch(e){}
+const tr=[0,1,2,3].map(i=>({i,st:'vazio',data:null,prev:null,src:null,g:null,vol:1,start:0,peaks:null,gen:0}));
+const say=t=>$('msg').textContent=t;
+const fr=()=>Math.round(C.currentTime*C.sampleRate);
+const bar=()=>240/bpm;
+function setLat(v){lat=Math.round(v);$('lat').value=lat;$('lv').textContent=lat+' ms';try{localStorage.setItem('lat',lat)}catch(e){}}
+let wp=-1,out,free=false;
+function put(f,d){if(wp<0||Math.abs(f-wp)>8192)wp=f;for(let i=0;i<d.length;i++)ring[(wp+i)%ring.length]=d[i];wp+=d.length;got=wp}
+function read(f,n){const a=new Float32Array(n);for(let i=0;i<n;i++)if(f+i>=0&&f+i<got)a[i]=ring[(f+i)%ring.length];return a}
+async function init(){
+ if(!C){C=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'balanced'});ring=new Float32Array(C.sampleRate*75);out=C.createDynamicsCompressor();out.threshold.value=-6;out.knee.value=6;out.ratio.value=12;out.attack.value=.003;out.release.value=.2;out.connect(C.destination)}
+ await C.resume();if(node)return true;
+ try{await open('')}catch(e){say('Sem acesso ao microfone. Permita o microfone ou abra o arquivo direto no navegador.');return false}
+ try{const l=await navigator.mediaDevices.enumerateDevices();l.filter(d=>d.kind==='audioinput'&&d.deviceId!=='default').forEach((d,i)=>$('dev').add(new Option(d.label||'Entrada '+(i+1),d.deviceId)))}catch(e){}
+ return true}
+async function open(id){
+ const s=await navigator.mediaDevices.getUserMedia({audio:{deviceId:id?{exact:id}:undefined,echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+ if(stream)stream.getTracks().forEach(t=>t.stop());stream=s;if(src)src.disconnect();src=C.createMediaStreamSource(s);
+ if(!node){
+  sink=C.createGain();sink.gain.value=0;sink.connect(C.destination);
+  try{const code="registerProcessor('r',class extends AudioWorkletProcessor{process(i){const c=i[0][0];if(c)this.port.postMessage({f:currentFrame,d:c.slice()});return true}})";
+   await C.audioWorklet.addModule(URL.createObjectURL(new Blob([code],{type:'text/javascript'})));
+   node=new AudioWorkletNode(C,'r');node.port.onmessage=e=>put(e.data.f,e.data.d)}
+  catch(e){node=C.createScriptProcessor(4096,1,1);node.onaudioprocess=e=>put(Math.round(e.playbackTime*C.sampleRate)-4096,e.inputBuffer.getChannelData(0))}
+  node.connect(sink)}
+ src.connect(node)}
+function click(t,hi){const o=C.createOscillator(),g=C.createGain();o.frequency.value=hi?1600:1100;g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.04);o.connect(g).connect(C.destination);o.start(t);o.stop(t+.05)}
+function source(t,data,loop,when,off){
+ const b=C.createBuffer(1,data.length,C.sampleRate);b.getChannelData(0).set(data);
+ if(!t.g){t.g=C.createGain();t.g.connect(out)}t.g.gain.value=t.st==='mudo'?0:t.vol;
+ const s=C.createBufferSource();s.buffer=b;s.loop=loop;s.connect(t.g);s.start(when,off);return s}
+function swap(t){const n=C.currentTime+.04,off=((n-t.start)%L+L)%L,old=t.src;t.src=source(t,t.data,true,n,off);if(old)old.stop(n)}
+function peaks(d){const p=[],s=Math.floor(d.length/96);for(let i=0;i<96;i++){let m=0;for(let j=i*s;j<(i+1)*s;j+=8)m=Math.max(m,Math.abs(d[j]));p.push(m)}return p}
+const recording=()=>tr.some(t=>t.rec||t.free);
+function arm(t,over){
+ const now=C.currentTime;
+ if(!run){L=Math.round(bar()*+$('bars').value*C.sampleRate)/C.sampleRate;T0=now+.1+bar();run=true;beat=-4;tr.forEach(x=>{if(x.data){x.start=T0;x.src=source(x,x.data,true,T0,0)}})}
+ const k=Math.max(0,Math.ceil((now+.05-T0)/L));
+ t.rec={at:T0+k*L,over,early:false};t.back=t.st;t.st='armado';say('Prepare-se: a pista '+(t.i+1)+' grava na próxima volta.')}
+async function press(t){
+ if(busy)return;busy=true;const ok=await init();busy=false;if(!ok)return;
+ if(!done){estimate();done=true}
+ if(t.free)return endFree(t);
+ if(t.rec){if(t.st==='armado'){t.st=t.back;t.rec=null;if(!tr.some(x=>x.data||x.rec))stop();else ui();say('Gravação cancelada.')}return}
+ if(t.st==='vazio'){if(recording())return say('Espere a outra pista terminar.');if(free&&!tr.some(x=>x.data)){startFree(t);return ui()}if(free&&!run)play();arm(t,false)}
+ else if(!run){play()}
+ else{t.st=t.st==='mudo'?'tocando':'mudo';t.g.gain.setTargetAtTime(t.st==='mudo'?0:t.vol,C.currentTime,.01)}
+ ui()}
+function stop(){run=false;tr.forEach(t=>{if(t.src){t.src.stop();t.src=null}if(t.rec){t.rec=null;t.st=t.back}if(t.free){t.free=null;t.st='vazio'}});ui()}
+function play(){run=true;T0=C.currentTime+.1;beat=0;tr.forEach(t=>{if(t.data){t.start=T0;t.src=source(t,t.data,true,T0,0)}});ui()}
+function clear(t){if(t.src)t.src.stop();Object.assign(t,{st:'vazio',data:null,prev:null,src:null,rec:null,peaks:null});if(!tr.some(x=>x.data||x.rec)){L=0;stop()}ui()}
+function tick(){
+ if(!C||!run)return;const now=C.currentTime,sr=C.sampleRate,b=60/bpm;
+ while(!free&&T0+beat*b<now+.12){if(met||beat<0)click(T0+beat*b,beat%4===0);beat++}
+ for(const t of tr){const r=t.rec;if(!r)continue;const end=r.at+L,n=Math.round(L*sr),from=Math.round((r.at+lat/1000)*sr);
+  if(t.st==='armado'&&now>=r.at){t.st='gravando';say(r.over?'Gravando por cima.':'Gravando a pista '+(t.i+1)+'.');ui()}
+  if(!r.over&&!r.early&&now>=end-.12){r.early=true;t.start=end;t.src=source(t,read(from,n),false,end,0)}
+  if(got>=from+n){const d=read(from,n),f=Math.min(240,n>>2);
+   for(let i=0;i<f;i++){d[i]*=i/f;d[n-1-i]*=i/f}
+   if(r.over){t.prev=t.data;const m=t.data.slice();let pk=1;for(let i=0;i<n;i++){m[i]+=d[i];pk=Math.max(pk,Math.abs(m[i]))}if(pk>1)for(let i=0;i<n;i++)m[i]/=pk;t.data=m}else{t.data=d;t.start=end}
+   t.peaks=peaks(t.data);t.rec=null;t.st='tocando';swap(t);say('Pista '+(t.i+1)+' em loop.');ui()}}}
+function ui(){
+ for(const t of tr){const [o,u,x]=t.el.querySelectorAll('.tools button');o.disabled=!t.data||!!t.rec||!run;u.disabled=!t.prev||!!t.rec;x.disabled=!t.data&&!t.rec}
+ const any=tr.some(t=>t.data||t.rec||t.free);$('all').disabled=!any;$('all').textContent=run||!any?'Parar tudo':'Tocar tudo';
+ $('bm').disabled=$('bp').disabled=$('bars').disabled=any||free;$('met').disabled=free;$('mode').disabled=any}
+function draw(){
+ const css=getComputedStyle(document.documentElement),v=n=>css.getPropertyValue(n),now=C?C.currentTime:0;
+ for(const t of tr){const g=t.cv.getContext('2d'),rec=t.st==='gravando';
+  g.clearRect(0,0,300,300);g.lineWidth=rec?12:6;g.strokeStyle=rec||t.st==='armado'?v('--red'):t.st==='tocando'?v('--br'):v('--ln');
+  g.beginPath();g.arc(150,150,142,0,7);g.stroke();
+  if(t.peaks){g.lineWidth=4;g.strokeStyle=t.st==='mudo'?v('--mute'):v('--br');g.beginPath();t.peaks.forEach((p,i)=>{const a=i/96*6.283-1.571,h=3+Math.min(1,p*2)*38;g.moveTo(150+Math.cos(a)*(100-h/2),150+Math.sin(a)*(100-h/2));g.lineTo(150+Math.cos(a)*(100+h/2),150+Math.sin(a)*(100+h/2))});g.stroke()}
+  if(run&&L&&(t.data||t.rec)){const a=((((now-T0)/L)%1+1)%1)*6.283-1.571;g.fillStyle=v('--ink');g.beginPath();g.arc(150+Math.cos(a)*142,150+Math.sin(a)*142,10,0,7);g.fill()}
+  g.fillStyle=v('--ink');g.textAlign='center';g.font="800 40px 'Big Shoulders Display',Impact";
+  g.fillText({vazio:'Gravar',armado:'Aguarde',gravando:'Gravando',tocando:'Tocando',mudo:'Mudo'}[t.st],150,162)}
+ requestAnimationFrame(draw)}
+async function calibrate(){
+ if(!await init())return;stop();busy=true;done=true;say('Calibrando sozinho: deixe o microfone ouvir os cliques e faça silêncio…');
+ const at=[0,1,2,3,4].map(i=>C.currentTime+.4+i*.7);at.forEach(t=>click(t,true));
+ setTimeout(()=>{busy=false;const sr=C.sampleRate,res=[];at.forEach(t=>{const d=read(Math.round(t*sr),Math.round(.6*sr));let m=0;for(const x of d)m=Math.max(m,Math.abs(x));if(m>.02)res.push(d.findIndex(x=>Math.abs(x)>m*.35)/sr*1000)});
+  res.sort((a,b)=>a-b);if(res.length<4||res[res.length-2]-res[1]>30){const s=stream.getAudioTracks()[0].getSettings();setLat(Math.min(500,((C.outputLatency||.05)+(C.baseLatency||0)+(s.latency||.02))*1000));return say('Não ouvi os cliques. Usei uma estimativa: aumente o volume e toque em Calibrar para acertar.')}
+  try{localStorage.setItem('cal','1')}catch(e){}
+  setLat(Math.min(500,res[res.length>>1]));say('Calibrado: '+lat+' ms. Agora toque num círculo para gravar.')},4200)}
+tr.forEach(t=>{const d=document.createElement('div');
+ d.innerHTML=`<button class="pad" aria-label="Pista ${t.i+1}"><canvas width="300" height="300"></canvas></button><div class="tools"><button>Somar</button><button>Desfazer</button><button>Apagar</button></div><input type="range" min="0" max="1.5" step=".05" value="1" aria-label="Volume da pista ${t.i+1}">`;
+ t.el=d;t.cv=d.querySelector('canvas');d.querySelector('.pad').onclick=()=>press(t);
+ const [o,u,x]=d.querySelectorAll('.tools button');
+ o.onclick=()=>{if(recording())return say('Espere a outra pista terminar.');arm(t,true);ui()};
+ u.onclick=()=>{t.data=t.prev;t.prev=null;t.peaks=peaks(t.data);if(run)swap(t);ui()};
+ x.onclick=()=>clear(t);
+ d.querySelector('input').oninput=e=>{t.vol=+e.target.value;if(t.g&&t.st!=='mudo')t.g.gain.value=t.vol};
+ $('grid').append(d)});
+const tempo=n=>{bpm=Math.max(40,Math.min(200,bpm+n));$('bpm').textContent=bpm};
+$('bm').onclick=()=>tempo(-2);$('bp').onclick=()=>tempo(2);
+$('met').onclick=e=>{met=!met;e.target.textContent='Metrônomo '+(met?'ligado':'desligado');e.target.setAttribute('aria-pressed',met)};
+$('all').onclick=()=>{run?stop():play()};
+let tf=null;
+async function testRec(){if(!await init())return;stop();busy=true;const t0=C.currentTime+.5;for(let i=0;i<4;i++)click(t0+i*.6,i===0);tf=t0-.3;say('Toque ou bata palma junto com cada clique…');setTimeout(()=>{busy=false;$('hear').disabled=false;say('Pronto. Toque em "2. Ouvir teste" e compare com os cliques.')},4000)}
+function hear(){if(!tf||busy)return;const sr=C.sampleRate,n=Math.round(3*sr),b=C.createBuffer(1,n,sr),s=C.createBufferSource(),n0=C.currentTime+.2;b.getChannelData(0).set(read(Math.round((tf+lat/1000)*sr),n));s.buffer=b;s.connect(out);s.start(n0);for(let i=0;i<4;i++)click(n0+.3+i*.6,i===0)}
+$('rec').onclick=testRec;$('hear').onclick=hear;$('lat').onchange=hear;
+function estimate(){const s=stream.getAudioTracks()[0].getSettings();setLat(Math.min(500,((C.outputLatency||.04)+(C.baseLatency||0)+(s.latency||.02))*1000));say('Usando a estimativa do aparelho: '+lat+' ms. Se o loop soar fora do tempo, ajuste em Sincronia.')}
+$('est').onclick=async()=>{if(await init()){estimate();done=true}};
+function startFree(t){run=true;L=0;t.free=C.currentTime+.05;t.back='vazio';t.st='gravando';say('Gravando. Toque de novo no círculo para fechar o loop.')}
+function endFree(t){const end=C.currentTime,s=t.free;t.free=null;if(end-s<.3){t.st='vazio';run=false;say('Muito curto. Toque, grave e toque de novo.');return ui()}L=end-s;T0=end;t.start=end;t.rec={at:s,over:false,early:false};say('Loop fechado: '+L.toFixed(1)+' s.');ui()}
+$('mode').onchange=e=>{free=e.target.value==='free';say(free?'Modo livre: toque num círculo, toque o que quiser e toque de novo para fechar o loop.':'Modo com metrônomo.');ui()};
+$('cal').onclick=calibrate;$('lat').oninput=e=>setLat(+e.target.value);
+$('dev').onchange=async e=>{if(C)try{await open(e.target.value);done=false;try{localStorage.removeItem('cal')}catch(y){}}catch(x){say('Não consegui abrir essa entrada.')}};
+onkeydown=e=>{if(e.repeat)return;if(e.key>='1'&&e.key<='4')press(tr[e.key-1]);if(e.code==='Space'){e.preventDefault();if(run)stop()}};
+setLat(lat);ui();draw();setInterval(tick,25);
+</script></body></html>

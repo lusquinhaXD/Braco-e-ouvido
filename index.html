@@ -442,8 +442,8 @@ const TU={
 const fq=m=>440*2**((m-69)/12),nn=m=>(S.names==='sol'?SOL:NN)[((m%12)+12)%12],tel=id=>document.getElementById(id);
 const TN={on:false,hist:[],seen:0,mute:0,run:0,tgt:-1,ok:new Set(),idle:true};let TAB='lessons';
 const tcfg=()=>{const D=TU[S.tinst]||TU.violao,tn=D.t[S.ttun]||Object.values(D.t)[0];return{D,tn,ms:tn.m}};
-const tabsHtml=()=>`<div class="tabs" role="tablist"><button role="tab" aria-selected="${TAB==='lessons'}" data-a="tab" data-t="lessons" aria-label="Lições">${TI.l}<span class="tl">Lições</span></button><button role="tab" aria-selected="${TAB==='tuner'}" data-a="tab" data-t="tuner" aria-label="Afinador">${TI.t}<span class="tl">Afinador</span></button><button role="tab" aria-selected="${TAB==='escola'}" data-a="tab" data-t="escola" aria-label="Fundamentos">${TI.f}<span class="tl">Fundamentos</span></button></div>`;
-function home(){if(TAB==='tuner'){esStop();return tunerView()}if(TAB==='escola'){tStop();return escolaView()}esStop();tStop();homeLessons();$('#app').insertAdjacentHTML('afterbegin',tabsHtml())}
+const tabsHtml=()=>`<div class="tabs" role="tablist"><button role="tab" aria-selected="${TAB==='lessons'}" data-a="tab" data-t="lessons" aria-label="Lições">${TI.l}<span class="tl">Lições</span></button><button role="tab" aria-selected="${TAB==='tuner'}" data-a="tab" data-t="tuner" aria-label="Afinador">${TI.t}<span class="tl">Afinador</span></button><button role="tab" aria-selected="${TAB==='escola'}" data-a="tab" data-t="escola" aria-label="Fundamentos">${TI.f}<span class="tl">Fundamentos</span></button><button role="tab" aria-selected="${TAB==='estudio'}" data-a="tab" data-t="estudio" aria-label="Estúdio">${TI.s}<span class="tl">Estúdio</span></button></div>`;
+function home(){if(TAB==='estudio'){esStop();tStop();return studioView()}if(TAB==='tuner'){esStop();return tunerView()}if(TAB==='escola'){tStop();return escolaView()}esStop();tStop();homeLessons();$('#app').insertAdjacentHTML('afterbegin',tabsHtml())}
 function yin(buf,sr,fmin,fmax){let e=0;for(let i=0;i<buf.length;i++)e+=buf[i]*buf[i];if(Math.sqrt(e/buf.length)<.004)return 0;
  const tmin=Math.max(2,Math.floor(sr/fmax)),tmax=Math.min(Math.ceil(sr/fmin),(buf.length>>1)-2),W=Math.min(buf.length-tmax-2,Math.ceil(2.5*sr/fmin)),o=buf.length-W-tmax-2;
  const d=new Float32Array(tmax+2),c=new Float32Array(tmax+2);let run=0;c[0]=1;
@@ -757,7 +757,15 @@ const SI=(()=>{const q=ic('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 
 const RWM=[],TM=[];SEC.teoria=TM;INS.teoria='Teoria musical';SI.teoria=ICO.names;
 function esRender(){if(ES.ins==='teoria'&&!TM.length){const e=tel('es');if(e)e.innerHTML='<button class="btn g" data-a="esb">← Fundamentos</button><h2 class="ph" style="font-size:2.2rem;margin:8px 0">Teoria musical</h2><div class="card"><b>Em breve</b><br>Esta parte está pronta para receber o conteúdo de teoria. As lições correspondentes vão aparecer na aba Lições, para qualquer instrumento.</div>';return}esRender1()}
 /* ---- Visual minimalista ---- */
-const TI={l:ic('<path d="M5 6h14M5 12h14M5 18h9"/>'),t:ic('<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/>'),f:ic('<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H20v14H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20"/>')};
+
+let STU='menu';
+function studioView(){const a=$('#app');
+ if(STU==='loop'){a.innerHTML=tabsHtml()+'<div class="stats"><h1 class="ph">Loops</h1><button class="btn g" data-a="stumenu">← Estúdios</button></div><iframe id="loopf" title="Estúdio de loop" allow="microphone" style="width:100%;height:calc(100dvh - 210px);min-height:560px;border:0;border-radius:14px;margin-top:8px"></iframe>';
+  const f=$('#loopf');f.onload=()=>{try{const t=document.documentElement.dataset.theme;if(t)f.contentDocument.documentElement.dataset.theme=t}catch(e){}};
+  if(window.LOOP_SRCDOC)f.srcdoc=window.LOOP_SRCDOC;else f.src='estudio-loop.html'}
+ else a.innerHTML=tabsHtml()+'<div class="stats"><h1 class="ph">Estúdios</h1></div><p class="hint">Treine tocando e criando música com o seu próprio instrumento.</p><div class="esm"><button data-a="stuloop"><b>Loops</b><span>Grave camadas por cima do seu instrumento, com metrônomo ou no tempo livre.</span></button></div>'}
+Object.assign(ACT,{stuloop(){STU='loop';studioView()},stumenu(){STU='menu';studioView()}});
+const TI={s:ic('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),l:ic('<path d="M5 6h14M5 12h14M5 18h9"/>'),t:ic('<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/>'),f:ic('<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H20v14H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20"/>')};
 function hintify(){if(S.vis!=='min')return;const a=document.getElementById('app');if(!a)return;const key=L?'L:'+L.type:TAB==='escola'?'E:'+ES.ins+':'+ES.sec:TAB;S.seen=S.seen||{};const first=!S.seen[key];
  a.querySelectorAll('p.hint:not([id]):not(.hx):not(.lbl)').forEach(p=>{if(p.textContent.length<40||p.closest('.fb'))return;p.classList.add('hx');if(!first)p.classList.add('hid');p.insertAdjacentHTML('beforebegin','<button class="inf" data-a="inf" aria-label="Mostrar ou esconder a dica">ⓘ</button>')});
  if(first){S.seen[key]=1;save()}}
