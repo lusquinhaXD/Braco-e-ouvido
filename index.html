@@ -760,11 +760,14 @@ function esRender(){if(ES.ins==='teoria'&&!TM.length){const e=tel('es');if(e)e.i
 
 let STU='menu';
 function studioView(){const a=$('#app');
+ if(STU==='mus'){a.innerHTML='<iframe id="musf" title="Estúdio de música" allow="microphone" style="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;background:#0B0807"></iframe>';
+  const f=$('#musf');f.onload=()=>{try{const t=document.documentElement.dataset.theme;if(t)f.contentDocument.documentElement.dataset.theme=t}catch(e){}};f.src='estudio-musica.html';return}
  if(STU==='loop'){a.innerHTML=tabsHtml()+'<div class="stats"><h1 class="ph">Loops</h1><button class="btn g" data-a="stumenu">← Estúdios</button></div><iframe id="loopf" title="Estúdio de loop" allow="microphone" style="width:100%;height:calc(100dvh - 210px);min-height:560px;border:0;border-radius:14px;margin-top:8px"></iframe>';
   const f=$('#loopf');f.onload=()=>{try{const t=document.documentElement.dataset.theme;if(t)f.contentDocument.documentElement.dataset.theme=t}catch(e){}};
   if(window.LOOP_SRCDOC)f.srcdoc=window.LOOP_SRCDOC;else f.src='estudio-loop.html'}
- else a.innerHTML=tabsHtml()+'<div class="stats"><h1 class="ph">Estúdios</h1></div><p class="hint">Treine tocando e criando música com o seu próprio instrumento.</p><div class="esm"><button data-a="stuloop"><b>Loops</b><span>Grave camadas por cima do seu instrumento, com metrônomo ou no tempo livre.</span></button></div>'}
-Object.assign(ACT,{stuloop(){STU='loop';studioView()},stumenu(){STU='menu';studioView()}});
+ else a.innerHTML=tabsHtml()+'<div class="stats"><h1 class="ph">Estúdios</h1></div><p class="hint">Treine tocando e criando música com o seu próprio instrumento.</p><div class="esm"><button data-a="stuloop"><b>Loops</b><span>Grave camadas por cima do seu instrumento, com metrônomo ou no tempo livre.</span></button><button data-a="stumus"><b>Estúdio de música</b><span>Grave voz e instrumentos, monte bateria e teclado e exporte a sua música.</span></button></div>'}
+Object.assign(ACT,{stuloop(){STU='loop';studioView()},stumenu(){STU='menu';studioView()},stumus(){STU='mus';studioView()}});
+addEventListener('message',e=>{if(e.data==='estudio:sair'){STU='menu';if(TAB==='estudio')studioView()}});
 const TI={s:ic('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),l:ic('<path d="M5 6h14M5 12h14M5 18h9"/>'),t:ic('<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/>'),f:ic('<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H20v14H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20"/>')};
 function hintify(){if(S.vis!=='min')return;const a=document.getElementById('app');if(!a)return;const key=L?'L:'+L.type:TAB==='escola'?'E:'+ES.ins+':'+ES.sec:TAB;S.seen=S.seen||{};const first=!S.seen[key];
  a.querySelectorAll('p.hint:not([id]):not(.hx):not(.lbl)').forEach(p=>{if(p.textContent.length<40||p.closest('.fb'))return;p.classList.add('hx');if(!first)p.classList.add('hid');p.insertAdjacentHTML('beforebegin','<button class="inf" data-a="inf" aria-label="Mostrar ou esconder a dica">ⓘ</button>')});
