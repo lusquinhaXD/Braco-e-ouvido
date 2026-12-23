@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16100E">
-<link rel="apple-touch-icon" href="Cavaquin.JPEG">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -203,7 +203,11 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--t5);outline-of
 .tz-rule{position:relative;height:34px;margin-top:12px;background:linear-gradient(90deg,#555 1px,transparent 1px) 0 12px/10% 14px repeat-x}
 .tz-rule::after{content:"";position:absolute;left:50%;top:8px;height:22px;width:2px;background:#bbb}
 .tz-rule i{position:absolute;left:50%;top:2px;width:8px;height:30px;margin-left:-4px;border-radius:3px;background:var(--c);transition:left .1s,background .2s;z-index:1}
-</style>
+
+.xv{display:grid;gap:2px;padding:10px 0;border-top:1px solid var(--line)}.xv a{color:var(--ink)}.xv small{color:var(--mute)}.xs{font-size:.85rem;color:var(--mute);display:flex;gap:8px;align-items:center}
+.chc.okc{outline:3px solid var(--ok);border-radius:12px}.chc.badc{outline:3px solid var(--bad);border-radius:12px}button.chc{background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:8px;cursor:pointer;color:var(--ink)}
+.board .c.hl i{background:var(--pri);color:var(--onpri)}.board .c.cur i{box-shadow:0 0 0 3px var(--br)}.chc small{display:block;font-size:.72rem;color:var(--mute);margin:2px 0 6px;text-align:center}
+.sfb{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.sfb.card{border-top:1px solid var(--line);padding:14px}.arpg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}.arpb{background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:8px}.arpb b{display:block;font-family:'Fraunces',Georgia,serif;font-size:1.25rem}.arpb .bt{display:flex;gap:3px;margin-top:8px}.arpb i{flex:1;height:10px;border-radius:3px;background:var(--line)}.arpb i.on{background:var(--br)}</style>
 </head>
 <body>
 <div id="app"></div>
@@ -247,11 +251,12 @@ let AC;const ac=()=>{AC=AC||new (window.AudioContext||window.webkitAudioContext)
 let BUS,AN;function bus(){if(!BUS){const c=ac();BUS=c.createGain();AN=c.createAnalyser();AN.fftSize=1024;BUS.connect(AN);BUS.connect(c.destination)}return BUS}
 (function loop(){const cv=$('#wv');if(cv){const g=cv.getContext('2d'),w=cv.width,h=cv.height,b=new Uint8Array(AN?AN.fftSize:1024).fill(128);if(AN)AN.getByteTimeDomainData(b);g.clearRect(0,0,w,h);g.lineWidth=2.5;g.lineJoin='round';g.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--br')||'#D4A24C';g.beginPath();for(let i=0;i<w;i++){const v=(b[Math.floor(i*b.length/w)]-128)/128;i?g.lineTo(i,h/2+v*h*.9):g.moveTo(i,h/2)}g.stroke()}requestAnimationFrame(loop)})();
 function tone(m,t,d=1.8,v=.2){const k=(TAB==='tuner'&&!L)?S.tinst:S.inst;if(d<1||!KS[k])return toneSyn(m,t,d,v);pluck(m,t,d,v,k)}
-function toneSyn(m,t,d=1.8,v=.2){const c=ac(),f=440*2**((m-69)/12),o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),g2=c.createGain(),fl=c.createBiquadFilter();
- o.type='triangle';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2;g2.gain.value=.3;fl.type='lowpass';
- fl.frequency.setValueAtTime(5000,t);fl.frequency.exponentialRampToValueAtTime(700,t+d);
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+d);
- o.connect(fl);o2.connect(g2);g2.connect(fl);fl.connect(g).connect(bus());o.start(t);o2.start(t);o.stop(t+d+.05);o2.stop(t+d+.05)}
+function toneSyn(m,t,d=1.8,v=.2){if(SF.teclado)return sfPlay('teclado',m,t,d,v);const c=ac(),f=440*2**((m-69)/12),out=c.createGain(),lp=c.createBiquadFilter(),H=[1,2,3,4,5,6,8],A=[1,.6,.34,.22,.14,.09,.05],dm=Math.min(d,3);
+ lp.type='lowpass';lp.Q.value=.4;lp.frequency.setValueAtTime(Math.min(9000,900+v*16000+f),t);lp.frequency.exponentialRampToValueAtTime(Math.max(500,f*2),t+dm);
+ H.forEach((h,i)=>{const fr=f*h*Math.sqrt(1+.00022*h*h);if(fr>c.sampleRate/2-500)return;const o=c.createOscillator(),g=c.createGain(),dc=Math.max(.15,dm*(1.05-i*.11));o.type='sine';o.frequency.value=fr*(1+(Math.random()-.5)*.0008);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*A[i]*.5,t+.004);g.gain.exponentialRampToValueAtTime(.0005,t+dc);o.connect(g);g.connect(lp);o.start(t);o.stop(t+dc+.05)});
+ const nb=c.createBufferSource(),nf=c.createBiquadFilter(),ng=c.createGain();nb.buffer=noiseBuf();nf.type='lowpass';nf.frequency.value=1400;ng.gain.setValueAtTime(v*.5,t);ng.gain.exponentialRampToValueAtTime(.001,t+.03);nb.connect(nf);nf.connect(ng);ng.connect(lp);nb.start(t);nb.stop(t+.04);
+ lp.connect(out);const pn=c.createStereoPanner?c.createStereoPanner():null;if(pn){pn.pan.value=Math.max(-.6,Math.min(.6,(m-64)/40));out.connect(pn);pn.connect(bus())}else out.connect(bus())}
 function play(ms,t0){const t=t0||ac().currentTime+.02,st=S.style==='arp'?.22:.04;ms=[...ms].sort((a,b)=>a-b);ms.forEach((m,i)=>tone(m,t+i*st,2.2,.34/Math.sqrt(ms.length)))}
 const lo0=()=>S.inst==='cavaco'?60:48;
 function fx(ok){const t=ac().currentTime;ok?(tone(76,t,.3,.2),tone(83,t+.1,.5,.2)):(tone(40,t,.4,.3),tone(39,t+.12,.5,.3))}
@@ -347,7 +352,7 @@ prog:`<svg viewBox="0 0 96 96" aria-hidden="true" fill="none"><g stroke="#D4A24C
 free:`<svg viewBox="0 0 96 96" aria-hidden="true" fill="none" stroke-linecap="round"><path d="M48 52C40 40 20 40 20 52s20 12 28 0 28-12 28 0-20 12-28 0z" stroke="#D4A24C" stroke-width="4.5"/><ellipse cx="68" cy="30" rx="6" ry="4.5" fill="#D4414B"/><path d="M73.5 29V13l8 4" stroke="#D4414B" stroke-width="2.6"/><path d="M14 74h68" stroke="#EDE3D0" stroke-width="2" stroke-dasharray="1 6"/></svg>`,
 arp:`<svg viewBox="0 0 96 96" aria-hidden="true" fill="#D4A24C"><path d="M16 72L34 58 52 46 70 34 86 22" stroke="#EDE3D0" stroke-width="1.6" stroke-dasharray="2 5" fill="none"/><circle cx="16" cy="72" r="5"/><circle cx="34" cy="58" r="5"/><circle cx="52" cy="46" r="5"/><circle cx="70" cy="34" r="5"/><circle cx="86" cy="22" r="5"/></svg>`};
 const RW=[['ear','Ouvido + Braço','Ouça a nota e encontre no instrumento'],['build','Monte o Acorde','Posicione os dedos e confirme'],['prog','Complete a Progressão','Descubra qual acorde falta'],['arp','Caça ao Arpejo','Ache as notas do acorde ao redor de uma nota'],['free','Treino Livre','Explore sem vidas e sem pressa']];
-function drawer(){return (S.vis==='min'?'<div class="shb" data-a="gear"></div>':'')+`<div class="card${S.vis==='min'?' drw':''}"><div class="set">${sl('inst','Instrumento',Object.entries(INST).map(([k,v])=>[k,v.n]))}${sl('lvl','Acordes',LVN.map((n,i)=>[i,n]))}${sl('mode','Modo',[['study','Estudo (sem punição)'],['challenge','Desafio (3 vidas)']])}${sl('style','Acorde soa',[['strum','Batido'],['arp','Arpejado']])}${sl('reg','Região do braço',[['0-12','Braço todo'],['0-5','Casas 0 a 5'],['5-12','Casas 5 a 12']])}${sl('theme','Tema',[['dark','Escuro'],['light','Claro']])}${sl('names','Nomes das notas',[['abc','Letras (C D E)'],['sol','Dó Ré Mi'],['both','Os dois juntos']])}${sl('vis','Visual',[['min','Minimalista'],['full','Completo']])}</div>${S.vis==='min'?'<button class="btn g" data-a="gear" style="width:100%;margin-top:14px">Fechar</button>':''}</div>`}
+function drawer(){return (S.vis==='min'?'<div class="shb" data-a="gear"></div>':'')+`<div class="card${S.vis==='min'?' drw':''}"><div class="set">${sl('inst','Instrumento',Object.entries(INST).map(([k,v])=>[k,v.n]))}${sl('lvl','Acordes',LVN.map((n,i)=>[i,n]))}${sl('mode','Modo',[['study','Estudo (sem punição)'],['challenge','Desafio (3 vidas)']])}${sl('style','Acorde soa',[['strum','Batido'],['arp','Arpejado']])}${sl('reg','Região do braço',[['0-12','Braço todo'],['0-5','Casas 0 a 5'],['5-12','Casas 5 a 12']])}${sl('theme','Tema',[['dark','Escuro'],['light','Claro']])}${sl('names','Nomes das notas',[['abc','Letras (C D E)'],['sol','Dó Ré Mi'],['both','Os dois juntos']])}${sl('vis','Visual',[['min','Minimalista'],['full','Completo']])}</div>${sfBox()}${S.vis==='min'?'<button class="btn g" data-a="gear" style="width:100%;margin-top:14px">Fechar</button>':''}</div>`}
 function homeLessons(){
  const rec=CH.slice(0,3).reduce((a,c)=>(S.done[c[0]]||0)<(S.done[a[0]]||0)?c:a);
  const row=([t,n,d],i)=>{const k=t==='free'?0:Math.min(5,S.done[t]||0);return `<button class="pb ${i%2?'dk':'rd'}" data-a="start" data-t="${t}"><span class="pt">${t===rec[0]?'<em class="pr">para hoje</em>':''}<b>${n}</b><small>${d}</small>${t==='free'?'':`<span class="dg">${[0,1,2,3,4].map(j=>`<i class="${j<k?'on':''}"></i>`).join('')}</span>`}</span><span class="pi">${IL[t]}</span></button>`};
@@ -419,7 +424,7 @@ const KS={
  bandolim:{t:1.1,s:0,p:.1,lp:8500,b:[[400,3,2]],g:1,dt:3},
  baixo:{t:3.5,s:.6,p:.2,lp:2800,b:[[85,5,2]],g:1.2}
 },KC={};
-function ksBuf(kind,m){const c=ac(),sr=c.sampleRate,key=kind+m+'|'+sr;if(KC[key])return KC[key];
+function ksBuf(kind,m,vr){const c=ac(),sr=c.sampleRate,key=kind+m+'|'+sr+'|'+(vr|0);if(KC[key])return KC[key];
  const P=KS[kind],len=Math.floor(sr*Math.min(4,P.t*1.3+.5)),out=new Float32Array(len);
  (P.dt?[-P.dt,P.dt]:[0]).forEach(dt=>{const f=440*2**((m-69+dt/100)/12),Lf=sr/f-.5,N=Math.floor(Lf-.5),fr=Lf-N,a=(1-fr)/(1+fr),g=Math.pow(.001,1/(P.t*f)),ln=new Float32Array(N);
   let pv=0,mean=0;for(let i=0;i<N;i++){pv=pv*P.s+(Math.random()*2-1)*(1-P.s);ln[i]=pv}
@@ -427,10 +432,19 @@ function ksBuf(kind,m){const c=ac(),sr=c.sampleRate,key=kind+m+'|'+sr;if(KC[key]
   mean/=N;for(let i=0;i<N;i++)ln[i]-=mean;
   let ix=0,xp=0,yp=0;for(let n=0;n<len;n++){const x0=ln[ix],av=.5*(x0+ln[(ix+1)%N])*g,y=a*av+xp-a*yp;xp=av;yp=y;ln[ix]=y;ix=(ix+1)%N;out[n]+=x0}});
  let pk=0;for(let i=0;i<len;i++)pk=Math.max(pk,Math.abs(out[i]));const bf=c.createBuffer(1,len,sr),dd=bf.getChannelData(0);for(let i=0;i<len;i++)dd[i]=out[i]/pk*.9;return KC[key]=bf}
-function pluck(m,t,d,v,kind){const c=ac(),P=KS[kind],s=c.createBufferSource(),g=c.createGain();s.buffer=ksBuf(kind,m);let n=s;
+let NZB,BODY;
+function noiseBuf(){const c=ac();if(!NZB){NZB=c.createBuffer(1,Math.floor(c.sampleRate*.2),c.sampleRate);const d=NZB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return NZB}
+function bodyBus(){const c=ac();if(!BODY){const n=Math.floor(c.sampleRate*.16),ir=c.createBuffer(2,n,c.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);let p=0;for(let i=0;i<n;i++){p=p*.55+(Math.random()*2-1)*.45;d[i]=p*Math.exp(-i/(c.sampleRate*.032))*(i<30?i/30:1)}}
+ const cv=c.createConvolver();cv.buffer=ir;const w=c.createGain();w.gain.value=.5;cv.connect(w);w.connect(bus());BODY=cv}return BODY}
+function pluck(m,t,d,v,kind,nn){if(SF[kind])return sfPlay(kind,m,t,d,v);const c=ac(),P=KS[kind],s=c.createBufferSource(),g=c.createGain(),mu=d<.2;
+ s.buffer=ksBuf(kind,m,Math.random()<.5?1:0);s.playbackRate.value=2**((Math.random()-.5)*.005);let n=s;
  P.b.forEach(([f,db,q])=>{const b=c.createBiquadFilter();b.type='peaking';b.frequency.value=f;b.gain.value=db;b.Q.value=q;n.connect(b);n=b});
- const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=P.lp;n.connect(lp);lp.connect(g).connect(bus());
- const vol=v*1.6*P.g;g.gain.setValueAtTime(vol,t);g.gain.setValueAtTime(vol,t+Math.max(.1,d-.35));g.gain.exponentialRampToValueAtTime(.001,t+d);s.start(t);s.stop(t+d+.05)}
+ const lp=c.createBiquadFilter();lp.type='lowpass';lp.Q.value=.6;lp.frequency.value=Math.min(P.lp*(mu?.3:.55+Math.min(1,v*3)),c.sampleRate/2-200);n.connect(lp);
+ const vol=v*1.6*P.g*(.92+Math.random()*.16);g.gain.setValueAtTime(vol,t);g.gain.setValueAtTime(vol,t+Math.max(.1,d-.35));g.gain.exponentialRampToValueAtTime(.001,t+d);lp.connect(g);
+ let o=g;const pn=c.createStereoPanner?c.createStereoPanner():null;if(pn){pn.pan.value=Math.max(-.5,Math.min(.5,(m-60)/50));g.connect(pn);o=pn}
+ o.connect(bus());const sd=c.createGain();sd.gain.value=P.bw||.35;o.connect(sd);sd.connect(bodyBus());s.start(t);s.stop(t+d+.05);
+ if(nn)return;const nb=c.createBufferSource(),nf=c.createBiquadFilter(),ng=c.createGain();nb.buffer=noiseBuf();nf.type=mu?'bandpass':'highpass';nf.frequency.value=mu?900:3200;nf.Q.value=mu?.8:.5;
+ ng.gain.setValueAtTime(mu?v*1.1:v*.35,t);ng.gain.exponentialRampToValueAtTime(.001,t+(mu?.07:.018));nb.connect(nf);nf.connect(ng);ng.connect(bus());nb.start(t,Math.random()*.1);nb.stop(t+.09)}
 /* ---- Afinador ---- */
 const TU={
  violao:{n:'Violão',t:{padrao:{n:'Padrão',m:[40,45,50,55,59,64]},dropd:{n:'Drop D',m:[38,45,50,55,59,64]},meio:{n:'Meio tom abaixo',m:[39,44,49,54,58,63]},tom:{n:'Um tom abaixo',m:[38,43,48,53,57,62]}}},
@@ -440,17 +454,17 @@ const TU={
  baixo:{n:'Baixo',t:{padrao:{n:'Padrão',m:[28,33,38,43]}}}
 };
 const fq=m=>440*2**((m-69)/12),nn=m=>(S.names==='sol'?SOL:NN)[((m%12)+12)%12],tel=id=>document.getElementById(id);
-const TN={on:false,hist:[],seen:0,mute:0,run:0,tgt:-1,ok:new Set(),idle:true};let TAB='lessons';
+const TN={on:false,hist:[],seen:0,mute:0,run:0,n:0,floor:.004,cal:null,tgt:-1,ok:new Set(),idle:true};let TAB='lessons';
 const tcfg=()=>{const D=TU[S.tinst]||TU.violao,tn=D.t[S.ttun]||Object.values(D.t)[0];return{D,tn,ms:tn.m}};
-const tabsHtml=()=>`<div class="tabs" role="tablist"><button role="tab" aria-selected="${TAB==='lessons'}" data-a="tab" data-t="lessons" aria-label="Lições">${TI.l}<span class="tl">Lições</span></button><button role="tab" aria-selected="${TAB==='tuner'}" data-a="tab" data-t="tuner" aria-label="Afinador">${TI.t}<span class="tl">Afinador</span></button><button role="tab" aria-selected="${TAB==='escola'}" data-a="tab" data-t="escola" aria-label="Fundamentos">${TI.f}<span class="tl">Fundamentos</span></button><button role="tab" aria-selected="${TAB==='estudio'}" data-a="tab" data-t="estudio" aria-label="Estúdio">${TI.s}<span class="tl">Estúdio</span></button></div>`;
-function home(){if(TAB==='estudio'){esStop();tStop();return studioView()}if(TAB==='tuner'){esStop();return tunerView()}if(TAB==='escola'){tStop();return escolaView()}esStop();tStop();homeLessons();$('#app').insertAdjacentHTML('afterbegin',tabsHtml())}
+const tabsHtml=()=>`<div class="tabs" role="tablist"><button role="tab" aria-selected="${TAB==='lessons'}" data-a="tab" data-t="lessons" aria-label="Lições">${TI.l}<span class="tl">Lições</span></button><button role="tab" aria-selected="${TAB==='tuner'}" data-a="tab" data-t="tuner" aria-label="Afinador">${TI.t}<span class="tl">Afinador</span></button><button role="tab" aria-selected="${TAB==='escola'}" data-a="tab" data-t="escola" aria-label="Fundamentos">${TI.f}<span class="tl">Fundamentos</span></button></div>`;
+function home(){if(TAB==='tuner'){esStop();return tunerView()}if(TAB==='escola'){tStop();return escolaView()}esStop();tStop();homeLessons();$('#app').insertAdjacentHTML('afterbegin',tabsHtml())}
 function yin(buf,sr,fmin,fmax){let e=0;for(let i=0;i<buf.length;i++)e+=buf[i]*buf[i];if(Math.sqrt(e/buf.length)<.004)return 0;
  const tmin=Math.max(2,Math.floor(sr/fmax)),tmax=Math.min(Math.ceil(sr/fmin),(buf.length>>1)-2),W=Math.min(buf.length-tmax-2,Math.ceil(2.5*sr/fmin)),o=buf.length-W-tmax-2;
  const d=new Float32Array(tmax+2),c=new Float32Array(tmax+2);let run=0;c[0]=1;
  for(let t=1;t<=tmax;t++){let s=0;for(let j=o;j<o+W;j++){const x=buf[j]-buf[j+t];s+=x*x}run+=s;c[t]=run?s*t/run:1}c[tmax+1]=1;
  let f=0;for(let t=tmin;t<=tmax;t++)if(c[t]<.15){while(t<tmax&&c[t+1]<c[t])t++;f=t;break}
  if(!f){let m=tmin;for(let t=tmin;t<=tmax;t++)if(c[t]<c[m])m=t;if(c[m]>.32)return 0;f=m}
- const a=c[f-1],b=c[f],g=c[f+1],den=a-2*b+g;return sr/(f+(den?.5*(a-g)/den:0))}
+ yin.q=c[f];const a=c[f-1],b=c[f],g=c[f+1],den=a-2*b+g;return sr/(f+(den?.5*(a-g)/den:0))}
 const setTxt=(id,v)=>{const e=tel(id);if(e&&e.dataset.v!==v){e.dataset.v=v;e.textContent=v}},setHtml=(id,v)=>{const e=tel(id);if(e&&e.dataset.v!==v){e.dataset.v=v;e.innerHTML=v}};
 const nh=m=>lbl(m)+'<span class="o">'+(Math.floor(m/12)-1)+'</span>';
 function renderStrs(){document.querySelectorAll('.tz-s').forEach((b,i)=>{b.classList.toggle('act',i===TN.cur);b.classList.toggle('lock',i===TN.tgt);b.classList.toggle('ok',TN.ok.has(i))})}
@@ -467,24 +481,30 @@ function tRead(idx,c,f){const{ms}=tcfg(),fr=fq(ms[idx]),d=fr*(2**(c/1200)-1),ok=
  TN.run=ok?TN.run+1:0;if(TN.run===6&&!TN.ok.has(idx)){TN.ok.add(idx);renderStrs()}}
 function tTick(){const now=performance.now(),{ms}=tcfg();TN.an.getFloatTimeDomainData(TN.buf);
  let e=0;for(let i=0;i<TN.buf.length;i+=4)e+=TN.buf[i]*TN.buf[i];const lv=tel('tz-lv');if(lv)lv.style.height=Math.min(100,Math.sqrt(Math.sqrt(e/(TN.buf.length/4)))*160)+'%';
+ const rms=Math.sqrt(e/(TN.buf.length/4));
+ if(TN.cal){TN.cal.push(rms);if(TN.cal.length>=9){TN.floor=[...TN.cal].sort((x,y)=>x-y)[2];TN.cal=null;tIdle()}else setTxt('tz-t','Fique em silêncio por um instante…');return}
  if(now<TN.mute){TN.seen=now;return}
- const f=yin(TN.buf,TN.sr,fq(Math.min(...ms))*.8,fq(Math.max(...ms))*1.35);
- if(!f){if(!TN.idle&&now-TN.seen>900){TN.hist=[];tIdle()}return}
- if(TN.hist.length&&Math.abs(1200*Math.log2(f/TN.hist[TN.hist.length-1]))>80)TN.hist=[];
+ const thr=Math.min(.03,Math.max(.004,TN.floor*3)),lo=fq(Math.min(...ms))*.8,hi=fq(Math.max(...ms))*1.35;
+ let f=rms<thr?0:yin(TN.buf,TN.sr,lo,hi);if(f&&yin.q>.22)f=0;
+ if(f&&TN.tgt>=0){let cc=1200*Math.log2(f/fq(ms[TN.tgt]));cc-=1200*Math.round(cc/1200);if(Math.abs(cc)>400)f=0}
+ if(!f){TN.n=0;if(!TN.idle&&now-TN.seen>900){TN.hist=[];tIdle()}return}
+ const pv=TN.hist.length?TN.hist[TN.hist.length-1]:0,jc=pv?Math.abs(1200*Math.log2(f/pv)):0;TN.n=pv&&jc<35?TN.n+1:1;if(jc>80)TN.hist=[];
  TN.hist.push(f);if(TN.hist.length>5)TN.hist.shift();
  const fm=[...TN.hist].sort((a,b)=>a-b)[TN.hist.length>>1],dev=m=>{const c=1200*Math.log2(fm/fq(m));return c-1200*Math.round(c/1200)};
+ if(TN.n<3){TN.seen=now;return}
  TN.seen=now;TN.idle=false;let idx=TN.tgt;
  if(idx<0){let bd=1e9;ms.forEach((m,i)=>{const d=Math.abs(dev(m));if(d<bd){bd=d;idx=i}});if(idx!==TN.cur)TN.run=0}
  tRead(idx,dev(ms[idx]),fm)}
+function tFilt(){const{ms}=tcfg();if(TN.hp){TN.hp.frequency.value=Math.max(40,fq(Math.min(...ms))*.7);TN.lp.frequency.value=Math.min(6000,fq(Math.max(...ms))*8)}}
 async function tStart(){if(M.on){M.on=false;clearInterval(M.iv);M.st.getTracks().forEach(t=>t.stop())}
  TN.err='';const c=ac();try{c.resume()}catch(e){}
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){TN.err='Este navegador só libera o microfone em páginas seguras (https). Abra o app por um link https.';tunerView();return}
  try{TN.st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
  catch(e){TN.err=e&&e.name==='NotAllowedError'?'Microfone bloqueado. Permita o acesso nas configurações do navegador e abra o app em uma aba própria.':'Não foi possível usar o microfone.';tunerView();return}
  try{if(c.state!=='running')await c.resume()}catch(e){}
- const an=c.createAnalyser();an.fftSize=8192;an.smoothingTimeConstant=0;TN.src=c.createMediaStreamSource(TN.st);TN.src.connect(an);
+ const an=c.createAnalyser();an.fftSize=8192;an.smoothingTimeConstant=0;TN.src=c.createMediaStreamSource(TN.st);const hp=c.createBiquadFilter(),lp=c.createBiquadFilter();hp.type='highpass';lp.type='lowpass';hp.Q.value=.7;lp.Q.value=.7;TN.hp=hp;TN.lp=lp;tFilt();TN.src.connect(hp);hp.connect(lp);lp.connect(an);
  const z=c.createGain();z.gain.value=0;an.connect(z);z.connect(c.destination);TN.z=z;
- TN.an=an;TN.buf=new Float32Array(8192);TN.sr=c.sampleRate;TN.on=true;TN.hist=[];TN.run=0;TN.iv=setInterval(tTick,70);tunerView()}
+ TN.an=an;TN.buf=new Float32Array(8192);TN.sr=c.sampleRate;TN.on=true;TN.hist=[];TN.run=0;TN.n=0;TN.cal=[];TN.iv=setInterval(tTick,70);tunerView()}
 function tStop(){if(!TN.on)return;TN.on=false;clearInterval(TN.iv);TN.st.getTracks().forEach(t=>t.stop());try{TN.src.disconnect();TN.z.disconnect()}catch(e){}}
 const MICI='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 function tunerView(){const{D,ms}=tcfg(),n=ms.length,opt=(a,sel)=>a.map(([v,t])=>`<option value="${v}" ${v===sel?'selected':''}>${t}</option>`).join('');
@@ -492,7 +512,7 @@ function tunerView(){const{D,ms}=tcfg(),n=ms.length,opt=(a,sel)=>a.map(([v,t])=>
 <div class="tz-main"><div class="tz-strs">${ms.map((m,i)=>`<button class="tz-s" data-a="tstr" data-i="${i}" style="--w:${(1+(n-1-i)*.45).toFixed(2)}px" aria-label="${n-i}ª corda, ${dnm(m)}. Toque para ouvir e fixar"><span class="ln"></span><span class="dr"><b>${NN[((m%12)+12)%12]}<sub>${Math.floor(m/12)-1}</sub></b></span><small>${SOL[((m%12)+12)%12]}</small></button>`).join('')}</div>
 <div class="tz-msg"><div class="t" id="tz-t"></div><div class="f" id="tz-f"></div><div class="d" id="tz-d"></div>${TN.on?'':'<button class="btn" data-a="tmic">Ativar microfone</button>'}</div></div>
 <div class="tz-rule" aria-hidden="true"><i id="tz-mk"></i></div></div>`;
- TN.cur=TN.tgt;tIdle()}
+ TN.cur=TN.tgt;tFilt();tIdle()}
 Object.assign(ACT,{tab(e){if(e.dataset.t===TAB)return;TAB=e.dataset.t;home()},tmic(){TN.on?(tStop(),tunerView()):tStart()},
  tstr(e){const i=+e.dataset.i,{ms}=tcfg();TN.tgt=TN.tgt===i?-1:i;TN.run=0;TN.hist=[];tone(ms[i],ac().currentTime,1.8,.32);TN.mute=performance.now()+1900;tIdle()}});
 document.addEventListener('change',e=>{const k=e.target.dataset.tk;if(!k)return;
@@ -513,17 +533,22 @@ function lead(ch,tn){const C=ch.map(([r,q])=>cvoic(r,q,tn).slice(0,5)),n=C.lengt
  for(let i=1;i<n;i++){const nc=[],pv=[];C[i].forEach(v=>{let b=1e9,bi=0;C[i-1].forEach((u,k)=>{const c=cost[k]+Math.abs(u.avg-v.avg)*2;if(c<b){b=c;bi=k}});nc.push(b+v.s);pv.push(bi)});cost=nc;prev.push(pv)}
  let j=cost.indexOf(Math.min(...cost));const path=[j];for(let i=n-1;i>=1;i--){j=prev[i-1][j];path.unshift(j)}return path.map((j,i)=>C[i][j])}
 const PG=[{n:'II–V–I maior',c:[[2,'m7'],[7,'7'],[0,'7M'],[0,'6']]},{n:'II–V–I menor',c:[[2,'m7(b5)'],[7,'7(b9)'],[0,'m6'],[0,'m6']]},{n:'Choro: I – VI7 – II7 – V7',c:[[0,'6'],[9,'7'],[2,'7'],[7,'7']]},{n:'Volta: I – VIm7 – IIm7 – V7',c:[[0,'6'],[9,'m7'],[2,'m7'],[7,'7']]},{n:'Diminuto de passagem: I – #I° – IIm7 – V7',c:[[0,'6'],[1,'dim'],[2,'m7'],[7,'7']]}];
-const RH={polca:{n:'Polca (2/4)',b:2,p:['D.DD D.D.']},schottisch:{n:'Schottisch (4/4, aproximada)',b:4,p:['.... D... .... D...','.... D.D. D... D...']},maxixe:{n:'Maxixe (2/4)',b:2,p:['.DUD .DUD']},choro1:{n:'Choro – batida 1 (2/4)',b:2,p:['..DD ..DD']},choro2:{n:'Choro – batida 2 (2/4)',b:2,p:['DDUD DDUD']},samba:{n:'Samba (2/4, aproximada)',b:2,p:['D.D. D.UD','..DD ..UD']},baiao:{n:'Baião (2/4)',b:2,p:['D..D D...','D..D ..D.']},marcha:{n:'Marcha (2/4)',b:2,p:['D..U D.U.','D.U. DUDU']},valsa:{n:'Valsa brasileira (3/4)',b:3,p:['.... D... D...']},valsae:{n:'Valsa espanhola (3/4)',b:3,p:['D... D.U. D...','D... D... D...']}};
+const RH={polca:{n:'Polca (2/4)',b:2,p:['D.DD D.D.']},schottisch:{n:'Schottisch (4/4, aproximada)',b:4,p:['.... D... .... D...','.... D.D. D... D...']},maxixe:{n:'Maxixe (2/4)',b:2,p:['.DUD .DUD']},choro1:{n:'Choro – batida 1 (2/4)',b:2,p:['..DD ..DD']},choro2:{n:'Choro – batida 2 (2/4)',b:2,p:['DDUD DDUD']},samba:{n:'Samba (2/4)',b:2,p:['D.D. D.UD','.D.D .UD.']},baiao:{n:'Baião (2/4)',b:2,p:['D..D D...','D..D ..D.']},frevo:{n:'Frevo (2/4)',b:2,p:['D.DU D.DU']},marcha:{n:'Marcha (2/4)',b:2,p:['D..U D.U.','D.U. DUDU']},valsa:{n:'Valsa brasileira (3/4)',b:3,p:['.... D... D...']},valsae:{n:'Valsa espanhola (3/4)',b:3,p:['D... D.U. D...','D... D... D...']},valsaf:{n:'Valsa francesa (3/4)',b:3,p:['..D. D... D...']}};
 const ES={sec:null,root:0,q:2,tn:'trad',pg:0,key:0,rh:'choro1',bpm:70,dbpm:50,dm:'comb',qz:null,_ci:-1},ESP={run:false,iv:0,next:0,slot:0},ESD={run:false,t:0,i:0,seq:[]};
 const esel=(k,a,v)=>`<select data-ek="${k}">${a.map(([x,t])=>`<option value="${x}" ${String(x)===String(v)?'selected':''}>${t}</option>`).join('')}</select>`,fld=(l,h)=>`<label><span class="lb">${l}</span>${h}</label>`;
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function strum(f,tn,t,up,v,mu){const op=CT[tn],o=[0,1,2,3];if(up)o.reverse();o.forEach((s,k)=>pluck(op[s]+f[s],t+k*.012,mu?.12:.5,mu?v*.7:v,'cavaco'))}
+function scrape(t,len,v,up,mu){const c=ac(),nb=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();nb.buffer=noiseBuf();f.type='bandpass';f.frequency.value=mu?1500:(up?4300:3100);f.Q.value=mu?.7:.9;
+ const a=(SF.cavaco?.22:1)*(mu?v*1.3:v*.6);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(a,t+Math.max(.004,len*.4));g.gain.exponentialRampToValueAtTime(.001,t+len+(mu?.06:.016));nb.connect(f);f.connect(g);g.connect(bus());nb.start(t,Math.random()*.08);nb.stop(t+len+.1)}
+function strum(f,tn,t,up,v,mu,dur){const op=CT[tn],o=[0,1,2,3];if(up)o.reverse();
+ const gp=up?[.0042,.0035,.003]:[.0065,.005,.004],W=up?[.45,.7,.9,1]:[1,.95,.88,.8],d=mu?.1:(dur||(v>.23?.34:.26));let tt=t;
+ o.forEach((s,k)=>{if(k)tt+=gp[k-1]*(.85+Math.random()*.3);pluck(op[s]+f[s],tt+(Math.random()-.5)*.0016,d,(mu?v*.55:v)*W[s]*(.9+Math.random()*.2)*(up?.78:1),'cavaco',1)});
+ scrape(t,tt-t+.004,v,up,mu)}
 function chdSvg(v,tn){const f=v.f,mn=Math.min(...f.filter(x=>x>0),99),base=Math.max(...f)<=4?1:mn;let s='<svg viewBox="0 0 120 125" width="100%" style="max-width:130px;color:var(--ink)" aria-hidden="true">';
  s+=base===1?'<rect x="20" y="28" width="82" height="4" fill="currentColor"/>':`<text x="2" y="48" font-size="11" fill="currentColor">${base}ª</text>`;
  for(let r=0;r<=4;r++)s+=`<line x1="22" y1="${30+r*20}" x2="100" y2="${30+r*20}" stroke="currentColor" opacity=".35"/>`;
  f.forEach((x,i)=>{const cx=22+i*26,cy=30+(x-base+.5)*20;s+=`<line x1="${cx}" y1="30" x2="${cx}" y2="110" stroke="currentColor" opacity=".6"/>`+(x===0?`<circle cx="${cx}" cy="18" r="5" fill="none" stroke="currentColor"/>`:`<circle cx="${cx}" cy="${cy}" r="8.5" fill="#B3261E"/><text x="${cx}" y="${cy+4}" font-size="10" font-weight="700" text-anchor="middle" fill="#fff">${nn(CT[tn][i]+x)}</text>`)});return s+'</svg>'}
 function escolaView(){$('#app').innerHTML=tabsHtml()+'<div class="stats"><h1 class="ph">Braço &amp; Ouvido</h1></div><div id="es"></div>';esRender()}
-function esStop(){if(ESP.run){ESP.run=false;clearInterval(ESP.iv)}if(ESD.run){ESD.run=false;clearTimeout(ESD.t)}}
+function esStop(){levStop(true);mapStop();arpStop(true);if(ESP.run){ESP.run=false;clearInterval(ESP.iv)}if(ESD.run){ESD.run=false;clearTimeout(ESD.t)}}
 function esAcordes(){const{root:r,q,tn}=ES,vs=cvoic(r,q,tn),Q=CQ[q],IV={0:'fund.',1:'b9',2:'9ª',3:'3ª m',4:'3ª M',5:'4ª/11ª',6:'b5/#11',7:'5ª',8:'#5/b13',9:'6ª/13ª',10:'7ª m',11:'7ª M'};ES.vc=vs;
  return `<div class="card"><div class="set">${fld('Fundamental',esel('root',NN.map((n,i)=>[i,n]),r))}${fld('Tipo',esel('q',CQ.map((c,i)=>[i,(c[0]||'maior')+' · '+c[1]]),q))}${fld('Afinação',esel('tn',TNL,tn))}</div></div><h2 class="ph" style="font-size:2.4rem">${NN[r]}${Q[0]}</h2><p class="hint">Notas: ${Q[2].map(x=>NN[(r+x)%12]+' ('+IV[x]+')').join(' · ')}.<br>Não podem faltar: ${Q[3].map(x=>NN[(r+x)%12]).join(', ')}. Fundamental e quinta justa são dispensáveis, e só elas (ou a terça, no diminuto) costumam ser dobradas.</p><div class="chg">${vs.map((v,i)=>`<div class="chc">${chdSvg(v,tn)}<button class="btn g" data-a="espv" data-i="${i}">Ouvir</button></div>`).join('')||'<p class="hint">Sem montagem prática.</p>'}</div>`}
 function esRitmos(){const rh=RH[ES.rh],n=4*rh.b,ch=PG[ES.pg].c.map(([s,y])=>[(ES.key+s)%12,qi(y)]);ES.ch=ch;ES.vs=lead(ch,ES.tn);ES._ci=-1;let k=0;
@@ -568,7 +593,7 @@ document.addEventListener('change',e=>{const k=e.target.dataset.ek;if(!k)return;
 document.addEventListener('input',e=>{const k=e.target.dataset.ek;if(k!=='bpm'&&k!=='dbpm')return;ES[k]=+e.target.value;const l=tel('es-bpm');if(l)l.textContent=e.target.value+' bpm'});
 /* ---- Lições exclusivas de cavaco ---- */
 const RWC=[['cvcorda','Qual corda?','Ouça a corda solta e descubra qual é'],['cvmont','Qual montagem?','Ache o desenho certo do acorde no braço'],['cvbatida','Que ritmo é esse?','Polca, maxixe, choro, samba…'],['cvteoria','Teoria do livro','Perguntas da Escola Moderna do Cavaquinho']];
-const RHN=['polca','maxixe','choro1','choro2','samba','baiao','marcha','valsa','valsae','schottisch'],rhn=k=>RH[k].n.replace(/ \(.*?\)/,'');
+const RHN=['polca','maxixe','choro1','choro2','samba','baiao','marcha','valsa','valsae','valsaf','frevo','schottisch'],rhn=k=>RH[k].n.replace(/ \(.*?\)/,'');
 const LVC=[['','m','7'],['6','m6','m7','7M','dim','7(4)'],['7(b5)','7(#5)','m7(b5)','7(9)','7(b9)','7(#9)','add9','6(9)','7(13)']];
 Object.assign(IL,{
 cvcorda:`<svg viewBox="0 0 96 96" aria-hidden="true" fill="none" stroke-linecap="round"><path d="M16 26h64M16 40h64M16 54h64M16 68h64" stroke="#EDE3D0" stroke-width="2.2"/><path d="M16 54h64" stroke="#D4414B" stroke-width="4"/><path d="M60 54c4-8 8-8 12 0M66 44c6-8 10-8 14 0" stroke="#D4A24C" stroke-width="2.4"/></svg>`,
@@ -714,14 +739,14 @@ function esBatidas(){const b=BT.find(x=>x.id===ES.bt)||BT[0],key='bt_'+b.id,rh=R
  return `<div class="card"><div class="set">${fld('Batida',esel('bt',BT.map(x=>[x.id,x.n]),b.id))}${fld('Acorde',esel('root',NN.map((x,i)=>[i,x]),ES.root))}${fld('Tipo',esel('q',[0,1,2,3].map(i=>[i,(CQ[i][0]||'maior')+' · '+CQ[i][1]]),ES.q))}${fld('Afinação',esel('tn',TNL,ES.tn))}</div><label><span class="lb">Andamento: <span id="es-bpm">${ES.bpm} bpm</span></span><input type="range" min="40" max="140" value="${ES.bpm}" data-ek="bpm" style="width:100%"></label></div><div class="row"><button class="btn" data-a="esgo">${ESP.run?'Parar':'Tocar'}</button></div>${rows}<p class="hint">Seta normal = palhetada normal. Seta apagada = abafada (mão direita abafando as cordas). As sílabas ajudam a cantar o ritmo enquanto toca. A ordem acima é a de execução do curso. Cada seta ocupa o mesmo tempo (usei semicolcheias). Material: "A procura da batida perfeita", de Léo Soares.</p><div class="chc" style="max-width:150px;margin:8px auto"><b id="es-ch">${NN[ES.root]+CQ[ES.q][0]}</b><div id="es-dg">${vc[0]?chdSvg(vc[0],ES.tn):''}</div></div>`}
 function esVAcordes(){return `<div class="chg">${Object.entries(VCH).map(([n,f])=>`<div class="chc"><b>${n}</b>${chd6(f)}<button class="btn g" data-a="vplay" data-n="${n}">Ouvir</button></div>`).join('')}</div><p class="hint">× = corda não tocada, círculo = corda solta, bolinha = casa. Da 6ª corda (esquerda) à 1ª.</p>`}
 function esTeclas(){const T=KT[ES.kt],mids=T[1].map(x=>60+ES.kr+x);return `<div class="card"><div class="set">${fld('Fundamental',esel('kr',NN.map((x,i)=>[i,x]),ES.kr))}${fld('Tipo',esel('kt',KT.map((t,i)=>[i,t[0]]),ES.kt))}</div></div><div style="margin:10px 0">${kbSvg(mids,60,2,true,true)}</div><p class="hint">Notas: ${mids.map(m=>nn(m)).join(' – ')}.<br>Dedilhado (mão direita): ${T[2]}. Toque nas teclas para ouvir cada nota.</p><div class="row"><button class="btn" data-a="kplay">Ouvir ${T[1].length>=7?'a escala':'o acorde'}</button></div>`}
-const SEC={cavaco:[['trilha','Trilha do curso','Etapas sugeridas, com progresso'],['batidas','Batidas do curso','10 batidas com setas, sílabas e abafadas'],['acordes','Dicionário de acordes','Montagens no braço para 23 tipos de acorde'],['ritmos','Ritmos e acompanhamento','Polca, maxixe, choro, samba, baião... com acordes'],['dedos','Treino dos dedos','Técnica diária, independência e metrônomo'],['braco','Leitura no braço','Descubra notas e casas nas cordas'],['teoria','Quiz de teoria','Afinação, acordes, técnica e história'],['dicas','Teoria e dicas','Postura, palhetas, efeitos, digitação']],
+const SEC={cavaco:[['trilha','Trilha do curso','Etapas sugeridas, com progresso'],['batidas','Batidas do curso','10 batidas com setas, sílabas e abafadas'],['acordes','Dicionário de acordes','Montagens no braço para 23 tipos de acorde'],['shapes','Shapes e inversões','Todas as montagens por região e inversão, com treino'],['mapa','Mapa do braço','Notas em todas as casas, destaque e cromática'],['levadas','Levadas e palhetadas','Simulador com metrônomo e prática por toque ou microfone'],['solos','Solos, baixarias e referências','Vídeos selecionados e estudos'],['arpejos','Arpejos de referência','Loops para ouvir e tocar junto'],['ritmos','Ritmos e acompanhamento','Polca, maxixe, choro, samba, baião... com acordes'],['dedos','Treino dos dedos','Técnica diária, independência e metrônomo'],['braco','Leitura no braço','Descubra notas e casas nas cordas'],['teoria','Quiz de teoria','Afinação, acordes, técnica e história'],['dicas','Teoria e dicas','Postura, palhetas, efeitos, digitação']],
 violao:[['vacordes','Acordes abertos','16 acordes básicos com diagrama e som'],['vbraco','Notas no braço','Notas e casas nas 6 cordas'],['vteoria','Quiz de teoria','Afinação, cifras e acordes'],['vdicas','Teoria e dicas','Afinação, postura, cifras e rotina']],
 teclado:[['tteclas','Teclas, escalas e acordes','Teclado interativo com notas e dedilhado'],['ttecla','Que tecla é essa?','Reconheça notas no teclado'],['tteoria','Quiz de teoria','Notas, escalas e acordes'],['tdicas','Teoria e dicas','Teclas, tons, escalas e postura']]},INS={cavaco:'Cavaquinho',violao:'Violão',teclado:'Teclado'};
 function esRender1(){const e=tel('es');if(!e)return;const I=ES.ins,s=ES.sec;let h;
  if(!I)h=`<div class="esm">${[['cavaco','Cavaquinho','Batidas do curso, acordes, dedos, ritmos, quiz e dicas'],['violao','Violão','Acordes abertos, notas no braço, teoria e quiz'],['teclado','Teclado','Teclas, escalas, acordes, teoria e quiz'],['teoria','Teoria musical','Conceitos para qualquer instrumento']].map(([k,t,d])=>`<button data-a="esi" data-i="${k}"><i class="ti">${SI[k]}</i><b>${t}</b><span>${d}</span></button>`).join('')}</div><p class="hint">Cada instrumento tem a sua teoria. Os exercícios aparecem na aba Lições, conforme o instrumento escolhido nos Ajustes. Violão e teclado têm conteúdo básico por enquanto e serão ampliados com os seus materiais.</p>`;
  else if(!s)h=`<button class="btn g" data-a="esb">← Fundamentos</button><h2 class="ph" style="font-size:2.2rem;margin:8px 0">${INS[I]}</h2><div class="esm">${SEC[I].map(([k,t,d])=>`<button data-a="es" data-s="${k}"><i class="ti">${SI[k]||''}</i><b>${t}</b><span>${d}</span></button>`).join('')}</div>`;
  else{const b=`<button class="btn g" data-a="esb">← ${INS[I]}</button>`;
-  h=b+(s==='trilha'?esTrilha():s==='batidas'?esBatidas():s==='acordes'?esAcordes():s==='ritmos'?esRitmos():s==='dedos'?esDedos():s==='dicas'?dicasH(DC):s==='vacordes'?esVAcordes():s==='vdicas'?dicasH(DCV):s==='tteclas'?esTeclas():s==='tdicas'?dicasH(DCT):(s==='braco'?`<div class="card"><div class="set">${fld('Afinação',esel('tn',TNL,ES.tn))}</div></div>`:'')+esQuiz())}
+  h=b+(s==='trilha'?esTrilha():s==='shapes'?esShapes():s==='mapa'?esMapa():s==='levadas'?esLev():s==='solos'?esSolos():s==='arpejos'?esArp():s==='batidas'?esBatidas():s==='acordes'?esAcordes():s==='ritmos'?esRitmos():s==='dedos'?esDedos():s==='dicas'?dicasH(DC):s==='vacordes'?esVAcordes():s==='vdicas'?dicasH(DCV):s==='tteclas'?esTeclas():s==='tdicas'?dicasH(DCT):(s==='braco'?`<div class="card"><div class="set">${fld('Afinação',esel('tn',TNL,ES.tn))}</div></div>`:'')+esQuiz())}
  e.innerHTML=h}
 Object.assign(ACT,{esi(e){ES.ins=e.dataset.i;ES.sec=null;esRender()},esb(){esStop();if(ES.sec)ES.sec=null;else ES.ins=null;esRender()},
  es(e){ES.sec=e.dataset.s;ES.qz=null;if(['braco','teoria','vbraco','vteoria','tteoria','ttecla'].includes(ES.sec))qStart(ES.sec);else esRender()},
@@ -757,23 +782,209 @@ const SI=(()=>{const q=ic('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 
 const RWM=[],TM=[];SEC.teoria=TM;INS.teoria='Teoria musical';SI.teoria=ICO.names;
 function esRender(){if(ES.ins==='teoria'&&!TM.length){const e=tel('es');if(e)e.innerHTML='<button class="btn g" data-a="esb">← Fundamentos</button><h2 class="ph" style="font-size:2.2rem;margin:8px 0">Teoria musical</h2><div class="card"><b>Em breve</b><br>Esta parte está pronta para receber o conteúdo de teoria. As lições correspondentes vão aparecer na aba Lições, para qualquer instrumento.</div>';return}esRender1()}
 /* ---- Visual minimalista ---- */
-
-let STU='menu';
-function studioView(){const a=$('#app');
- if(STU==='mus'){a.innerHTML='<iframe id="musf" title="Estúdio de música" allow="microphone" style="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;background:#0B0807"></iframe>';
-  const f=$('#musf');f.onload=()=>{try{const t=document.documentElement.dataset.theme;if(t)f.contentDocument.documentElement.dataset.theme=t}catch(e){}};f.src='estudio-musica.html';return}
- if(STU==='loop'){a.innerHTML=tabsHtml()+'<div class="stats"><h1 class="ph">Loops</h1><button class="btn g" data-a="stumenu">← Estúdios</button></div><iframe id="loopf" title="Estúdio de loop" allow="microphone" style="width:100%;height:calc(100dvh - 210px);min-height:560px;border:0;border-radius:14px;margin-top:8px"></iframe>';
-  const f=$('#loopf');f.onload=()=>{try{const t=document.documentElement.dataset.theme;if(t)f.contentDocument.documentElement.dataset.theme=t}catch(e){}};
-  if(window.LOOP_SRCDOC)f.srcdoc=window.LOOP_SRCDOC;else f.src='estudio-loop.html'}
- else a.innerHTML=tabsHtml()+'<div class="stats"><h1 class="ph">Estúdios</h1></div><p class="hint">Treine tocando e criando música com o seu próprio instrumento.</p><div class="esm"><button data-a="stuloop"><b>Loops</b><span>Grave camadas por cima do seu instrumento, com metrônomo ou no tempo livre.</span></button><button data-a="stumus"><b>Estúdio de música</b><span>Grave voz e instrumentos, monte bateria e teclado e exporte a sua música.</span></button></div>'}
-Object.assign(ACT,{stuloop(){STU='loop';studioView()},stumenu(){STU='menu';studioView()},stumus(){STU='mus';studioView()}});
-addEventListener('message',e=>{if(e.data==='estudio:sair'){STU='menu';if(TAB==='estudio')studioView()}});
-const TI={s:ic('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),l:ic('<path d="M5 6h14M5 12h14M5 18h9"/>'),t:ic('<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/>'),f:ic('<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H20v14H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20"/>')};
+const TI={l:ic('<path d="M5 6h14M5 12h14M5 18h9"/>'),t:ic('<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/>'),f:ic('<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H20v14H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20"/>')};
 function hintify(){if(S.vis!=='min')return;const a=document.getElementById('app');if(!a)return;const key=L?'L:'+L.type:TAB==='escola'?'E:'+ES.ins+':'+ES.sec:TAB;S.seen=S.seen||{};const first=!S.seen[key];
  a.querySelectorAll('p.hint:not([id]):not(.hx):not(.lbl)').forEach(p=>{if(p.textContent.length<40||p.closest('.fb'))return;p.classList.add('hx');if(!first)p.classList.add('hid');p.insertAdjacentHTML('beforebegin','<button class="inf" data-a="inf" aria-label="Mostrar ou esconder a dica">ⓘ</button>')});
  if(first){S.seen[key]=1;save()}}
 ACT.inf=e=>{const p=e.nextElementSibling;if(p)p.classList.toggle('hid')};
 let hT=0;new MutationObserver(m=>{if(m.some(x=>[...x.addedNodes].some(n=>n.nodeType===1&&!n.classList.contains('inf')))){clearTimeout(hT);hT=setTimeout(hintify,0)}}).observe(document.getElementById('app'),{childList:true,subtree:true});
+/* ===== Estúdio do cavaco: shapes/inversões, mapa do braço, levadas e referências ===== */
+const repertorioCavaquinho={
+ videos:[
+  ['levadas','P6TplYe9PyE','Batida de samba e pagode para cavaquinho','Victor Cazzoli',['samba','pagode','batida']],
+  ['levadas','eIwBMLJpZIw','Batida de samba e pagode: cavaco fácil em 2 minutos','CavaquinhoeViolao',['samba','pagode','batida']],
+  ['levadas','vuIU7Fer_hI','Batida de pagode: aprenda a executar','Victor Cazzoli',['pagode','batida']],
+  ['levadas','oNdfF8DNLDI','Batidas de cavaquinho: unindo as batidas','TV Cifras',['batida','ritmo']],
+  ['levadas','AFjOOaiqC4U','Como fazer uma batida de samba e pagode no cavaquinho e banjo','Rodrigo Cordeiro',['samba','pagode','banjo']],
+  ['levadas','ng30prH_gFw','Palhetadas express','Daniel Martins',['palhetada']],
+  ['levadas','DT7VMPfi6R0','Palheta corrinho de fogo no cavaquinho','Daniel Martins',['palhetada']],
+  ['levadas','vKBt3SzCWlU','Palhetada de cavaquinho','Daniel Martins',['palhetada']],
+  ['mapa','3PhZB-R6aCg','Escalas com notas no braço do cavaquinho','Daniel Martins',['escalas','notas']],
+  ['mapa','Yi_L_aSdzvY','Como decorar as notas no braço do cavaquinho','Toninho Sorriso',['notas','memorização']],
+  ['mapa','REzWNaLQ1o8','Escala cromática no braço do cavaquinho','M4 Cordas',['cromática']],
+  ['mapa','VArW_EF4b64','Localize todas as notas no cavaquinho','Primeiros Acordes',['notas']],
+  ['mapa','eBkn_Q6WqGw','Todas as notas do braço e escala cromática','Binha Thomaz',['notas','cromática']],
+  ['shapes','dTCZ8i1rsnk','Dicionário de acordes para cavaquinho e banjo','Michel do Cavaco',['dicionário']],
+  ['shapes','najnDLkH4qU','Acordes diminutos','TV Cifras',['diminuto']],
+  ['shapes','rqzxTEY-9a4','Aprenda todos os acordes diminutos','Jonatan Francisco',['diminuto']],
+  ['shapes','v-k2lapEqOU','Aula de cavaco exclusiva e completa de diminuto','Leandro Lessa',['diminuto']],
+  ['shapes','IRbop5rJ4oQ','Acordes m7 mais usados no cavaquinho','Nilsinho S.',['m7']],
+  ['shapes','J_eAlFJXX7c','Meio diminutos m7(b5)','Victor Cazzoli',['m7(b5)']],
+  ['shapes','tZKdsyPonFg','Todos os acordes 7sus4 com dois shapes','Jonatan Francisco',['7sus4']],
+  ['shapes','ec9tUVyn70s','Inversão de acorde no cavaquinho','Juninho Rezende',['inversão']],
+  ['shapes','G7ebxsH7y3c','Inversão de acordes: aula 8','Primeiros Acordes',['inversão']],
+  ['shapes','YH8JQNdH84Y','Como alterar a harmonia (reharmonizar) no cavaquinho','Rafael Ciccone',['harmonia','reharmonização']],
+  ['solos','bywJfWAyBxY','Trem das Onze: solo no cavaquinho com TAB','Markim Pantanal',['solo','tab']],
+  ['solos','_FiVgHkO6oQ','Baixarias de Trem das Onze: 6 e 7 cordas','José Vicente Miranda Filho',['baixaria']],
+  ['solos','pktmxCb70NA','Estudo 1: baixarias em Dó maior','Marcio França 7 Cordas',['baixaria']],
+  ['solos','Brx9iTAQ1Oc','Baixarias e fraseado no violão de 6 cordas','Igor Souza',['baixaria','violão'],'contexto']
+ ].map(([bloco,id,titulo,canal,topicos,nota])=>({id,bloco,titulo,canal,topicos,nota:nota||'',url:'https://www.youtube.com/watch?v='+id,aulas:[]})),
+ audio:[{arquivo:'Cavaco_2.0.sf2',licenca:'CC BY 4.0',origem:'Musical Artifacts'},{arquivo:'Cavaco.sf2',licenca:'CC BY 3.0',origem:'Musical Artifacts'}],
+ checkpoints:{
+  shapes:[['sh1','Identificar a inversão de 5 shapes seguidos sem errar'],['sh2','Montar de cabeça 3 inversões de um acorde com sétima'],['sh3','Tocar o mesmo acorde nas três regiões do braço']],
+  mapa:[['mp1','Achar uma nota nas 4 cordas sem olhar o mapa'],['mp2','Tocar a cromática de 2 oitavas a 60 bpm'],['mp3','Nomear 10 notas aleatórias do braço sem errar']],
+  levadas:[['lv1','Completar uma prática com 80% de acerto no tempo'],['lv2','Subir de 60 para 80 bpm mantendo a precisão'],['lv3','Acertar todos os abafados de uma batida']],
+  solos:[['so1','Tirar a primeira frase de um solo da lista'],['so2','Reconhecer a harmonia de uma baixaria']]
+ }
+};
+S.xc=S.xc||{};S.xs=S.xs||{};
+const EX={q:2,r:7,tn:'trad',reg:'all',inv:'all',mode:null,tr:null,st:null,hi:-1,show:'all',mt:'trad',seq:false,lv:'choro2',lp:'samba1',cr:7,cq:0,lbpm:70,met:true,cnt:true,aud:true};
+/* ---- shapes e inversões ---- */
+const XV={},IVL={0:'fundamental',1:'b9',2:'9ª',3:'3ª menor',4:'3ª maior',5:'4ª / 11ª',6:'b5 / #11',7:'5ª',8:'#5 / b13',9:'6ª / 13ª',10:'7ª menor',11:'7ª maior'};
+function invOf(r,q,v,tn){const op=CT[tn],ps=v.f.map((x,i)=>op[i]+x),b=Math.min(...ps),i=(((b-r)%12)+12)%12,Q=CQ[q];
+ const k=i===0?0:(i===3||i===4||i===5)?1:(i>=6&&i<=8)||i===7?2:3;return{k,iv:i,nome:['Estado fundamental','1ª inversão','2ª inversão','3ª inversão'][k],grave:IVL[i]}}
+function allVoic(r,q,tn){const key=r+'|'+q+'|'+tn;if(XV[key])return XV[key];const Q=CQ[q],op=CT[tn],set=new Set(Q[2].map(x=>(r+x)%12)),req=Q[3].map(x=>(r+x)%12),out=[];
+ for(let a=0;a<=12;a++)for(let b=0;b<=12;b++)for(let c=0;c<=12;c++)for(let d=0;d<=12;d++){const f=[a,b,c,d],pc=f.map((x,i)=>(op[i]+x)%12);
+  if(!pc.every(p=>set.has(p))||!req.every(p=>pc.includes(p)))continue;const fr=f.filter(x=>x>0);if(fr.length&&Math.max(...fr)-Math.min(...fr)>3)continue;
+  const v={f,avg:f.reduce((s,x)=>s+x,0)/4,pos:fr.length?Math.min(...fr):0};Object.assign(v,invOf(r,q,v,tn));out.push(v)}
+ out.sort((x,y)=>x.pos-y.pos||x.avg-y.avg);return XV[key]=out}
+const regOk=(v,g)=>g==='all'||(g==='a'?v.pos<=4:g==='b'?v.pos>=5&&v.pos<=8:v.pos>=9);
+const chk=b=>`<div class="card"><b>Checkpoints</b>${repertorioCavaquinho.checkpoints[b].map(([i,t])=>`<label class="cvc"><input type="checkbox" data-a="xck" data-i="${i}" ${S.xc[i]?'checked':''}><span>${t}</span></label>`).join('')}</div>`;
+const refs=b=>{const l=repertorioCavaquinho.videos.filter(v=>v.bloco===b);return l.length?`<details class="card"><summary><b>Vídeos de referência (${l.length})</b></summary>${l.map(v=>`<div class="xv"><a href="${v.url}" target="_blank" rel="noopener noreferrer"><b>${v.titulo}</b></a><small>${v.canal}${v.nota?' · '+v.nota:''}</small><label class="xs"><input type="checkbox" data-a="xvs" data-i="${v.id}" ${S.xs[v.id]?'checked':''}> estudado</label></div>`).join('')}</details>`:''};
+const xsel=(k,a,v)=>`<select data-xk="${k}">${a.map(([x,t])=>`<option value="${x}" ${String(x)===String(v)?'selected':''}>${t}</option>`).join('')}</select>`;
+function esShapes(){const{r,q,tn,reg,inv}=EX,all=allVoic(r,q,tn);EX.vl=all.filter(v=>regOk(v,reg)&&(inv==='all'||v.k===+inv));
+ const have=[0,1,2,3].filter(k=>all.some(v=>v.k===k));
+ const tr=EX.tr?xTr():`<div class="row"><button class="btn" data-a="xtr" data-m="1">Treino: qual inversão?</button><button class="btn g" data-a="xtr" data-m="2">Treino: ache o shape</button></div>`;
+ return `<div class="card"><div class="set">${fld('Fundamental',xsel('r',NN.map((n,i)=>[i,n]),r))}${fld('Tipo',xsel('q',CQ.map((c,i)=>[i,(c[0]||'maior')+' · '+c[1]]),q))}${fld('Afinação',xsel('tn',TNL,tn))}${fld('Região',xsel('reg',[['all','Todas'],['a','Casas 0 a 4'],['b','Casas 5 a 8'],['c','Casas 9 a 12']],reg))}${fld('Inversão',xsel('inv',[['all','Todas'],...have.map(k=>[k,['Estado fundamental','1ª inversão','2ª inversão','3ª inversão'][k]])],inv))}</div></div>
+ <h2 class="ph" style="font-size:2.2rem">${NN[r]}${CQ[q][0]}</h2><p class="hint">${EX.vl.length} de ${all.length} montagens${EX.vl.length>24?' (mostrando as 24 primeiras; use Região e Inversão para filtrar)':''}. A inversão vem da nota mais grave que soa.</p>${tr}
+ <div class="chg">${EX.vl.slice(0,24).map((v,i)=>`<div class="chc">${chdSvg(v,tn)}<small>${v.nome}${v.k?' · '+v.grave+' no grave':''}</small><button class="btn g" data-a="xpv" data-i="${i}">Ouvir</button></div>`).join('')||'<p class="hint">Nenhuma montagem nesse filtro.</p>'}</div>${chk('shapes')}${refs('shapes')}`}
+function xTr(){const t=EX.tr;if(t.i>=t.L.length)return `<div class="card"><h2 class="ph">${t.s}/${t.L.length}</h2><div class="row"><button class="btn" data-a="xtr" data-m="${t.m}">Repetir</button><button class="btn g" data-a="xtx">Sair</button></div></div>`;
+ const q=t.L[t.i];if(t.m==='1')return `<div class="card"><b>${q.nome}: ${q.alvo.nome.toLowerCase()}?</b><div style="max-width:150px;margin:8px auto">${chdSvg(q.v,EX.tn)}</div><div class="opts cvo">${q.o.map(o=>`<button class="btn ${t.a==null?'':o===q.alvo.nome?'ok':o===t.a?'bad':''}" data-a="xta" data-o="${o}">${o}</button>`).join('')}</div>${xFb(t,q.alvo.nome+'. A nota mais grave é a '+q.alvo.grave+'.')}</div>`;
+ return `<div class="card"><b>Qual destes é ${q.nome} na ${q.alvo.nome.toLowerCase()}?</b><div class="chg">${q.o.map((v,j)=>`<button class="chc ${t.a==null?'':v.k===q.alvo.k?'okc':j===t.a?'badc':''}" data-a="xta" data-o="${j}">${chdSvg(v,EX.tn)}</button>`).join('')}</div>${xFb(t,'Esse é '+q.alvo.nome.toLowerCase()+' ('+q.alvo.grave+' no grave).')}</div>`}
+const xFb=(t,e)=>t.a==null?'':`<p class="hint"><b>${t.ok?'Certo!':'Quase.'}</b> ${t.ok?'':e}</p><button class="btn" data-a="xtn">${t.i>=t.L.length-1?'Concluir':'Continuar'}</button>`;
+function xMk(m){const tn=EX.tn,Qs=[0,1,2,9,12,4,5,11,7];const L=[];let g=0;while(L.length<8&&g++<200){const r=rnd(12),q=pick(Qs),all=allVoic(r,q,tn),ks=[...new Set(all.map(v=>v.k))];if(ks.length<2)continue;
+  if(m==='1'){const v=pick(all);L.push({nome:NN[r]+CQ[q][0],v,alvo:v,o:['Estado fundamental','1ª inversão','2ª inversão','3ª inversão'].filter((_,k)=>ks.includes(k)||k<3)})}
+  else{const k=pick(ks),c=pick(all.filter(v=>v.k===k)),ou=shuf(ks.filter(x=>x!==k)).slice(0,3).map(x=>pick(all.filter(v=>v.k===x)));L.push({nome:NN[r]+CQ[q][0],alvo:c,o:shuf([c,...ou])})}}return L}
+/* ---- mapa do braço ---- */
+function esMapa(){const op=CT[EX.mt],hi=EX.hi;let rows='';
+ for(let s=3;s>=0;s--){let cs='';for(let f=0;f<=12;f++){const m=op[s]+f,p=m%12,nat=![1,3,6,8,10].includes(p),show=EX.show==='nat'?nat:EX.show==='hi'?p===hi:true,cl=(hi>=0&&p===hi?' hl':'')+(show?' on':'')+(EX.cur===s+':'+f?' cur':'');
+  cs+=`<button class="c ${f?'':'c0'}${cl}" style="--th:${(1+(3-s)*.8).toFixed(1)}px" data-a="xmc" data-s="${s}" data-f="${f}" aria-label="corda ${4-s}, casa ${f}"><i>${show||hi>=0&&p===hi?lbl(m):''}</i></button>`}
+  rows+=`<div class="srow"><span class="lab">${4-s}ª</span>${cs}</div>`}
+ let mk='';for(let f=0;f<=12;f++)mk+=`<span>${[3,5,7,9,12].includes(f)?'<b class="p">'+f+'</b>':f?'·':'0'}</span>`;
+ return `<div class="card"><div class="set">${fld('Afinação',xsel('mt',TNL,EX.mt))}${fld('Mostrar',xsel('show',[['all','Todas as notas'],['nat','Só naturais'],['hi','Só a destacada']],EX.show))}${fld('Destacar nota',xsel('hi',[[-1,'Nenhuma'],...NN.map((n,i)=>[i,n+' ('+SOL[i]+')'])],hi))}</div></div>
+ <div class="fbw"><div class="board ${S.names==='both'?'nb':''}">${rows}<div class="mk">${mk}</div></div></div><p class="hint">Toque numa casa para ouvir. Destaque uma nota para ver todas as posições dela.</p>
+ <div class="card"><div class="set"><label><span class="lb">Cromática: <span id="mp-bpm">${EX.cb||60} bpm</span></span><input type="range" min="40" max="140" value="${EX.cb||60}" data-xk="cb" style="width:100%"></label></div><div class="row"><button class="btn" data-a="xcr">${EX.seq?'Parar':'Tocar cromática (2 oitavas)'}</button></div></div>${chk('mapa')}${refs('mapa')}`}
+function crPath(tn){const op=CT[tn],lo=op[0],P=[];for(let m=lo;m<=lo+24;m++){let s=0;op.forEach((o,i)=>{if(o<=m)s=i});P.push([s,m-op[s]])}return P}
+function mapStop(){if(EX.seq){EX.seq=false;clearInterval(EX.si)}}
+/* ---- levadas e palhetadas ---- */
+const PAL={pal_alt:{n:'Palhetada alternada (↓↑)',b:2,p:['DUDU DUDU']},pal_abaf:{n:'Alternada abafada',b:2,p:['dudu dudu']},pal_acc:{n:'Alternada com acento no tempo',b:2,p:['DUDU DUDU'],acc:1},pal_sinc:{n:'Síncope (exemplo)',b:2,p:['D.UD .UD.']}};
+const LVX={run:false,prac:false,iv:0,slot:0,next:0,exp:[],ev:[],mic:false,lat:0,st:null,floor:.01,thr:.02};
+function levList(){return Object.assign({},PAL,RH)}
+function levPat(){const L=levList(),r=L[EX.lv]||L.choro2;return{r,s:r.p.join('').replace(/ /g,'')}}
+function esLev(){const{r,s}=levPat(),n=4*r.b,L=levList();let k=0;const rows=r.p.map(b=>`<div class="esl" style="--n:${n}">${[...b.replace(/ /g,'')].map(t=>`<i class="${k%4===0?'b':''}" data-s="${k}">${(k++,sy(t))}</i>`).join('')}</div>`).join('');const st=LVX.stats?xStats():'';
+ return `<div class="card"><div class="set">${fld('Levada',xsel('lv',Object.entries(L).map(([x,v])=>[x,v.n]),EX.lv))}${fld('Acorde',xsel('cr',NN.map((n,i)=>[i,n]),EX.cr))}${fld('Tipo',xsel('cq',[0,1,2,3].map(i=>[i,(CQ[i][0]||'maior')+' · '+CQ[i][1]]),EX.cq))}${fld('Afinação',xsel('tn',TNL,EX.tn))}</div>
+ <label><span class="lb">Andamento: <span id="lv-bpm">${EX.lbpm} bpm</span></span><input type="range" min="40" max="140" value="${EX.lbpm}" data-xk="lbpm" style="width:100%"></label>
+ <div class="row"><label class="cvc"><input type="checkbox" data-a="xlo" data-k="met" ${EX.met?'checked':''}><span>Metrônomo</span></label><label class="cvc"><input type="checkbox" data-a="xlo" data-k="cnt" ${EX.cnt?'checked':''}><span>1 compasso de contagem</span></label><label class="cvc"><input type="checkbox" data-a="xlo" data-k="aud" ${EX.aud?'checked':''}><span>Ouvir a levada</span></label></div></div>
+ ${rows}<div class="row"><button class="btn" data-a="xlg" data-p="0">${LVX.run&&!LVX.prac?'Parar':'Ouvir'}</button><button class="btn g" data-a="xlg" data-p="1">${LVX.run&&LVX.prac?'Encerrar prática':'Praticar'}</button></div>
+ ${LVX.run&&LVX.prac?`<div class="card"><div class="row"><button class="btn" data-a="xtap" data-m="0" style="flex:2;padding:22px">Toque (Espaço)</button><button class="btn g" data-a="xtap" data-m="1" style="flex:1;padding:22px">Abafado (M)</button></div><div class="row"><button class="btn g" data-a="xmic">${LVX.mic?'Microfone ligado':'Usar microfone'}</button></div><p class="hint" id="lv-live"></p></div>`:`<p class="hint">Em “Praticar” a levada fica em silêncio e só o metrônomo toca. Toque na tela, use Espaço (M para abafado) ou ligue o microfone. Com microfone, prefira fones.</p>`}${st}${chk('levadas')}${refs('levadas')}`}
+const xStats=()=>{const t=LVX.stats;return `<div class="card"><b>Resultado da prática</b><p class="hint">Acertos: ${t.h} de ${t.n}. Fora do tempo ou faltando: ${t.m}. Toques extras: ${t.x}.<br>Desvio médio: ${t.h?(t.e>0?'+':'')+t.e+' ms ('+(t.e>0?'atrasado':'adiantado')+')':'sem dados'}.<br>Abafados certos: ${t.mu[0]} de ${t.mu[1]}.</p></div>`};
+function levSched(){const c=ac(),{r,s}=levPat(),tot=s.length,bar=4*r.b,ch=cvoic(EX.cr,EX.cq,EX.tn)[0],st=60/EX.lbpm/4;
+ while(LVX.next<c.currentTime+.15){const k=LVX.slot;
+  if(k<0){if(EX.met&&(k%4+4)%4===0)click(LVX.next,k===-bar)}
+  else{const i=k%tot,tok=s[i];if(EX.met&&i%4===0)click(LVX.next,i%bar===0);
+   if(tok!=='.'){const mu=tok==='d'||tok==='u';if(!LVX.prac&&EX.aud&&ch)strum(ch.f,EX.tn,LVX.next,tok==='U'||tok==='u',i%bar===0?.26:.2,mu);if(LVX.prac)LVX.exp.push({t:LVX.next,mu,hit:false,e:0})}
+   setTimeout(()=>levMark(i),Math.max(0,(LVX.next-c.currentTime)*1000))}
+  LVX.next+=st;LVX.slot++}
+ xJudge()}
+function levMark(i){if(!LVX.run)return;document.querySelectorAll('.esl i.on').forEach(e=>e.classList.remove('on'));const e=document.querySelector('.esl i[data-s="'+i+'"]');e&&e.classList.add('on')}
+function levStart(prac){levStop(true);const c=ac();LVX.run=true;LVX.prac=prac;LVX.exp=[];LVX.ev=[];LVX.stats=null;LVX.s={h:0,n:0,m:0,x:0,es:[],mu:[0,0]};const{r}=levPat();LVX.slot=EX.cnt||prac?-4*r.b:0;LVX.next=c.currentTime+.12;LVX.base=performance.now()/1000-c.currentTime;LVX.iv=setInterval(levSched,25);esRender()}
+function levStop(q){if(LVX.run){LVX.run=false;clearInterval(LVX.iv);if(LVX.prac){xJudge(true);const s=LVX.s;LVX.stats={h:s.h,n:s.n,m:s.m,x:s.x,e:s.es.length?Math.round(s.es.reduce((a,b)=>a+b,0)/s.es.length):0,mu:s.mu}}}
+ micOff();if(!q)esRender()}
+function xAttack(mu,tp){if(!LVX.run||!LVX.prac)return;const c=ac(),t=(tp||performance.now())/1000-LVX.base-(LVX.mic?LVX.lat:0),w=60/EX.lbpm/8;let b=null,bd=1e9;
+ LVX.exp.forEach(x=>{if(x.hit)return;const d=Math.abs(t-x.t);if(d<bd&&d<=w){bd=d;b=x}});
+ if(b){b.hit=true;LVX.s.h++;const er=Math.round((t-b.t)*1000);LVX.s.es.push(er);if(mu!=null){LVX.s.mu[1]++;if(mu===b.mu)LVX.s.mu[0]++}const l=tel('lv-live');if(l)l.textContent=(Math.abs(er)<=40?'No tempo':er>0?'Atrasado '+er+' ms':'Adiantado '+(-er)+' ms')+(mu!=null&&mu!==b.mu?' · '+(b.mu?'devia abafar':'devia soar'):'')}
+ else{LVX.s.x++;const l=tel('lv-live');if(l)l.textContent='Toque fora do tempo'}}
+function xJudge(fin){if(!LVX.prac||!LVX.s)return;const now=ac().currentTime,w=60/EX.lbpm/8;LVX.exp.forEach(x=>{if(x.j)return;if(fin||now>x.t+w+.25){x.j=true;LVX.s.n++;if(!x.hit)LVX.s.m++}})}
+async function micOn(){if(LVX.mic)return;try{const c=ac();LVX.st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});const an=c.createAnalyser();an.fftSize=1024;c.createMediaStreamSource(LVX.st).connect(an);LVX.an=an;LVX.buf=new Float32Array(1024);LVX.mic=true;LVX.fl=[];LVX.pv=0;LVX.last=0;LVX.lat=.06;
+  LVX.mi=setInterval(micTick,12);esRender()}catch(e){const l=tel('lv-live');if(l)l.textContent='Microfone bloqueado. Use o toque ou o teclado.'}}
+function micOff(){if(!LVX.mic)return;LVX.mic=false;clearInterval(LVX.mi);LVX.st&&LVX.st.getTracks().forEach(t=>t.stop())}
+function micTick(){const an=LVX.an;an.getFloatTimeDomainData(LVX.buf);let e=0;for(let i=768;i<1024;i++)e+=LVX.buf[i]*LVX.buf[i];const env=Math.sqrt(e/256),now=performance.now();
+ if(LVX.fl){LVX.fl.push(env);if(LVX.fl.length>=40){const a=[...LVX.fl].sort((x,y)=>x-y);LVX.floor=a[10];LVX.thr=Math.min(.08,Math.max(.012,LVX.floor*4));LVX.fl=null}return}
+ if(env>LVX.thr&&env>LVX.pv*1.6&&now-LVX.last>110){LVX.last=now;const t0=now,pk=env;LVX.pk=pk;setTimeout(()=>{an.getFloatTimeDomainData(LVX.buf);let e2=0;for(let i=768;i<1024;i++)e2+=LVX.buf[i]*LVX.buf[i];const mu=Math.sqrt(e2/256)<.3*Math.max(pk,LVX.pk);xAttack(mu,t0-12)},115)}
+ LVX.pv=env*.6+LVX.pv*.4}
+/* ---- solos e referências ---- */
+function esSolos(){const V=repertorioCavaquinho.videos,g=[['solos','Solos e baixarias (referência de contexto)'],['levadas','Levadas e palhetadas'],['mapa','Notas no braço e escalas'],['shapes','Acordes, diminutos e inversões']],A=repertorioCavaquinho.audio;
+ return `<p class="hint">Os vídeos são só referência: o app não baixa nem toca o áudio deles. Cada grupo está ligado ao bloco de exercícios correspondente.</p>${g.map(([b,t])=>`<details class="card" ${b==='solos'?'open':''}><summary><b>${t}</b></summary>${V.filter(v=>v.bloco===b).map(v=>`<div class="xv"><a href="${v.url}" target="_blank" rel="noopener noreferrer"><b>${v.titulo}</b></a><small>${v.canal}${v.nota?' · '+v.nota:''}${v.topicos.length?' · '+v.topicos.join(', '):''}</small><label class="xs"><input type="checkbox" data-a="xvs" data-i="${v.id}" ${S.xs[v.id]?'checked':''}> estudado</label></div>`).join('')}${b!=='solos'?`<button class="btn g" data-a="xgo" data-s="${b==='levadas'?'levadas':b}">Abrir o exercício</button>`:''}</details>`).join('')}${chk('solos')}${sfBox(1)}<details class="card"><summary><b>SoundFonts sugeridos</b></summary>${A.map(a=>`<p class="hint"><b>${a.arquivo}</b>, ${a.licenca}. Fonte: ${a.origem}. Baixe o arquivo e carregue acima para usar no app.</p>`).join('')}</details>`}
+/* ---- ações ---- */
+const xSec=['shapes','mapa','levadas','solos'];
+Object.assign(ACT,{
+ xpv(e){const v=EX.vl[+e.dataset.i];strum(v.f,EX.tn,ac().currentTime,false,.25)},
+ xtr(e){const m=e.dataset.m;EX.tr={m,i:0,s:0,a:null,L:xMk(m)};esRender()},xtx(){EX.tr=null;esRender()},
+ xta(e){const t=EX.tr;if(t.a!=null)return;const q=t.L[t.i],o=e.dataset.o;t.a=t.m==='1'?o:+o;t.ok=t.m==='1'?o===q.alvo.nome:q.o[+o].k===q.alvo.k;if(t.ok)t.s++;fx(t.ok);esRender()},
+ xtn(){const t=EX.tr;t.i++;t.a=null;if(t.i>=t.L.length){S.xp+=t.s*3;save()}esRender()},
+ xmc(e){const s=+e.dataset.s,f=+e.dataset.f;EX.cur=s+':'+f;pluck(CT[EX.mt][s]+f,ac().currentTime,1,.3,'cavaco');esRender()},
+ xcr(){if(EX.seq){mapStop();esRender();return}const P=crPath(EX.mt);EX.seq=true;let i=0;ac();const go=()=>{if(!EX.seq)return;const[s,f]=P[i%P.length];EX.cur=s+':'+f;pluck(CT[EX.mt][s]+f,ac().currentTime,.5,.3,'cavaco');const c=document.querySelectorAll('.board .c');c.forEach(x=>x.classList.remove('cur'));const el=document.querySelector(`.board .c[data-s="${s}"][data-f="${f}"]`);el&&el.classList.add('cur');i++;if(i>=P.length){mapStop();esRender()}};EX._go=go;esRender();EX.si=setInterval(go,60000/(EX.cb||60)/2);go()},
+ xlg(e){const p=e.dataset.p==='1';if(LVX.run&&LVX.prac===p){levStop();return}levStart(p)},
+ xlo(e){EX[e.dataset.k]=e.checked},xtap(e){xAttack(e.dataset.m==='1'?true:false)},xmic(){LVX.mic?(micOff(),esRender()):micOn()},
+ xck(e){S.xc[e.dataset.i]=e.checked;save()},xvs(e){S.xs[e.dataset.i]=e.checked;save()},xgo(e){ES.sec=e.dataset.s;esRender()}
+});
+document.addEventListener('change',e=>{const k=e.target.dataset.xk;if(!k)return;let v=e.target.value;if(['q','r','hi','cr','cq'].includes(k))v=+v;EX[k]=v;if(k==='tn'||k==='mt')mapStop();levStop(true);esRender()});
+document.addEventListener('input',e=>{const k=e.target.dataset.xk;if(k!=='lbpm'&&k!=='cb')return;EX[k]=+e.target.value;const l=tel(k==='lbpm'?'lv-bpm':'mp-bpm');if(l)l.textContent=e.target.value+' bpm';if(k==='cb'&&EX.seq&&EX._go){clearInterval(EX.si);EX.si=setInterval(EX._go,60000/EX.cb/2)}});
+document.addEventListener('keydown',e=>{if(ES.sec!=='levadas'||!LVX.run||!LVX.prac||/SELECT|INPUT/.test(e.target.tagName))return;if(e.code==='Space'){e.preventDefault();xAttack(false)}else if(e.key==='m'||e.key==='M')xAttack(true)});
+
+
+/* ===== Arpejos de referência: loops locais (arquivo arpejos.pack, guardado só no aparelho) ===== */
+let ARP=null,ARPN='';const AP={run:false,i:0,iv:0,vi:0};EX.amet=true;EX.acnt=true;
+function arpParse(buf){const u8=new Uint8Array(buf),dv=new DataView(buf);if(buf.byteLength<12||String.fromCharCode(...u8.subarray(0,4))!=='BOAP')throw new Error('não é um pacote de arpejos (.pack)');
+ const jl=dv.getUint32(4,true),J=JSON.parse(new TextDecoder().decode(u8.subarray(8,8+jl))),base=8+jl;J.buf={};J.loops.forEach(l=>{l.pcm=new Int16Array(buf.slice(base+l.off,base+l.off+l.len*2))});return J}
+async function arpLoad(buf,name,keep){const J=arpParse(buf);ARP=J;ARPN=name+' ('+J.loops.length+' loops)';if(keep){try{await idbOp('readwrite',s=>s.put({name,buf},'sf_arp'))}catch(e){SFM='Carregado, mas este navegador não conseguiu guardar o arquivo para a próxima vez.'}}}
+function esArp(){if(!ARP)return `<div class="card"><b>Arpejos de referência</b><p class="hint">Carregue o arquivo arpejos.pack para ouvir e tocar junto. Ele fica guardado só neste aparelho.</p><div class="row"><button class="btn" data-a="sfp" data-k="arp">Carregar arpejos.pack</button></div><p class="hint" id="sfm">${SFM}</p><input type="file" id="sff" hidden></div>`;
+ const l=ARP.loops[AP.i];
+ return `<div class="row">${ARP.loops.map((x,i)=>`<button class="btn ${i===AP.i?'':'g'}" data-a="arpsel" data-i="${i}" style="padding:10px 14px">${i+1}</button>`).join('')}</div>
+ <div class="arpg">${l.ac.map((a,b)=>`<div class="arpb"><b>${a.c}</b><div class="bt">${[0,1,2,3].map(j=>`<i data-b="${b*4+j}"></i>`).join('')}</div></div>`).join('')}</div>
+ <p class="hint" id="arp-c">${ARP.bpm} bpm · ${l.bars} compassos em 4/4. Acordes por análise automática (aproximada).</p>
+ <div class="row"><button class="btn" data-a="arpg">${AP.run?'Parar':'Tocar em loop'}</button></div>
+ <div class="row"><label class="cvc"><input type="checkbox" data-a="arpo" data-k="amet" ${EX.amet?'checked':''}><span>Metrônomo</span></label><label class="cvc"><input type="checkbox" data-a="arpo" data-k="acnt" ${EX.acnt?'checked':''}><span>1 compasso de contagem</span></label></div>
+ <p class="hint">Toque junto: escolha um loop, siga os acordes e tente achar as notas do arpejo no braço.</p>${sfBox(1)}`}
+function arpStart(){arpStop(true);const c=ac(),l=ARP.loops[AP.i],beat=60/ARP.bpm,cnt=EX.acnt?4:0,t0=c.currentTime+.15;
+ let b=ARP.buf[AP.i];if(!b){b=c.createBuffer(1,l.len,ARP.sr);const f=new Float32Array(l.len);for(let k=0;k<l.len;k++)f[k]=l.pcm[k]/32768;b.copyToChannel(f,0);ARP.buf[AP.i]=b}
+ const src=c.createBufferSource(),g=c.createGain();src.buffer=b;src.loop=true;g.gain.value=.95;src.connect(g);g.connect(bus());src.start(t0+cnt*beat);
+ Object.assign(AP,{src,start:t0,t0:t0+cnt*beat,cnt,next:0,run:true,bars:l.bars});
+ AP.iv=setInterval(()=>{const n=ac().currentTime;while(AP.start+AP.next*beat<n+.15){const k=AP.next-cnt;if(k<0||EX.amet)click(AP.start+AP.next*beat,((k<0?k+cnt:k)%4)===0);AP.next++}},25);
+ AP.vi=setInterval(()=>{const k=Math.floor((ac().currentTime-AP.t0)/beat);document.querySelectorAll('.arpg i.on').forEach(e=>e.classList.remove('on'));if(k>=0){const e=document.querySelector('.arpg i[data-b="'+(k%(AP.bars*4))+'"]');e&&e.classList.add('on')}else{const t=tel('arp-c');if(t)t.textContent='Contagem: '+(k+cnt+1)}},50);esRender()}
+function arpStop(q){clearInterval(AP.iv);clearInterval(AP.vi);if(AP.run){AP.run=false;try{AP.src.stop()}catch(e){}if(!q)esRender()}}
+Object.assign(ACT,{arpsel(e){AP.i=+e.dataset.i;if(AP.run)arpStart();else esRender()},arpg(){AP.run?arpStop():arpStart()},arpo(e){EX[e.dataset.k]=e.checked},
+ async arpd(){ARP=null;ARPN='';arpStop(true);try{await idbOp('readwrite',s=>s.delete('sf_arp'))}catch(x){}sfRefresh()}});
+/* ===== Sons reais: leitor de SoundFont (.sf2), salvo no aparelho ===== */
+const SF={},SFI={},SFK=[['cavaco','Cavaco'],['violao','Violão'],['teclado','Teclado']];let SFM='',SFT='cavaco';
+function sfParse(buf){const dv=new DataView(buf),u8=new Uint8Array(buf),str=(o,n)=>String.fromCharCode(...u8.subarray(o,o+n));
+ if(buf.byteLength<12||str(0,4)!=='RIFF'||str(8,4)!=='sfbk')throw new Error('não é um arquivo SoundFont (.sf2)');
+ const ck={},walk=(o,end)=>{while(o+8<=end){const id=str(o,4),sz=dv.getUint32(o+4,true);if(id==='LIST')walk(o+12,Math.min(end,o+8+sz));else ck[id]={o:o+8,n:sz};o+=8+sz+(sz&1)}};
+ walk(12,Math.min(buf.byteLength,8+dv.getUint32(4,true)));
+ if(!ck.smpl||!ck.shdr||!ck.igen||!ck.ibag||!ck.inst)throw new Error('SoundFont incompleto (precisa ser .sf2, não .sf3)');
+ const rd=(c,z,f)=>{const a=[];for(let i=0;i<Math.floor(c.n/z);i++)a.push(f(c.o+i*z));return a};
+ const shdr=rd(ck.shdr,46,p=>({s:dv.getUint32(p+20,true),e:dv.getUint32(p+24,true),ls:dv.getUint32(p+28,true),le:dv.getUint32(p+32,true),r:dv.getUint32(p+36,true),k:u8[p+40],pc:dv.getInt8(p+41),ty:dv.getUint16(p+44,true)}));
+ const inst=rd(ck.inst,22,p=>({b:dv.getUint16(p+20,true)})),ibag=rd(ck.ibag,4,p=>({g:dv.getUint16(p,true)})),igen=rd(ck.igen,4,p=>({op:dv.getUint16(p,true),lo:u8[p+2],hi:u8[p+3],v:dv.getInt16(p+2,true)}));
+ const smpl=new Int16Array(buf.slice(ck.smpl.o,ck.smpl.o+(ck.smpl.n&~1))),tc=(v,d)=>2**((v===undefined?d:v)/1200),R=[];
+ for(let i=0;i<inst.length-1;i++){let gl={};for(let z=inst[i].b;z<inst[i+1].b;z++){const G={};igen.slice(ibag[z].g,ibag[z+1].g).forEach(g=>G[g.op]=g);
+  if(!G[53]){if(z===inst[i].b)gl=G;continue}const val=o=>G[o]!==undefined?G[o].v:gl[o]!==undefined?gl[o].v:undefined,sh=shdr[G[53].lo|(G[53].hi<<8)];if(!sh||(sh.ty&0x8000)||sh.e<=sh.s||sh.e>smpl.length)continue;
+  const kr=G[43]||gl[43],vr=G[44]||gl[44],ro=val(58),mode=(val(54)||0)&3;
+  R.push({klo:kr?kr.lo:0,khi:kr?kr.hi:127,vlo:vr?vr.lo:0,vhi:vr?vr.hi:127,s:sh.s,e:sh.e,ls:sh.ls,le:sh.le,r:sh.r||44100,root:(ro!==undefined&&ro>=0&&ro<=127)?ro:sh.k,tune:(val(51)||0)*100+(val(52)||0)+sh.pc,loop:mode===1||mode===3,
+   att:tc(val(34),-12000),dec:tc(val(36),-12000),sus:Math.max(0,Math.min(1440,val(37)||0)),rel:tc(val(38),-12000),gain:Math.pow(10,-(val(48)||0)/200),pan:Math.max(-1,Math.min(1,(val(17)||0)/500))})}}
+ if(!R.length)throw new Error('nenhuma amostra utilizável encontrada');return{regions:R,smpl}}
+function sfPlay(kind,m,t,d,v){const B=SF[kind],c=ac(),vel=Math.max(20,Math.min(127,Math.round(30+v*230)));
+ let C=B.regions.filter(r=>m>=r.klo&&m<=r.khi&&vel>=r.vlo&&vel<=r.vhi);if(!C.length)C=B.regions.filter(r=>m>=r.klo&&m<=r.khi);
+ if(!C.length){let bd=1e9;B.regions.forEach(r=>{const x=Math.min(Math.abs(m-r.klo),Math.abs(m-r.khi));if(x<bd){bd=x;C=[r]}else if(x===bd)C.push(r)})}
+ const r=pick(C);if(!r.buf){const n=r.e-r.s,a=B.smpl.subarray(r.s,r.e),f=new Float32Array(n);for(let i=0;i<n;i++)f[i]=a[i]/32768;r.buf=c.createBuffer(1,n,r.r);r.buf.copyToChannel(f,0)}
+ const src=c.createBufferSource(),env=c.createGain(),rl=c.createGain(),mu=d<.2;src.buffer=r.buf;src.playbackRate.value=2**(((m-r.root)*100+r.tune)/1200+(Math.random()-.5)*.003);
+ if(r.loop){src.loop=true;src.loopStart=(r.ls-r.s)/r.r;src.loopEnd=(r.le-r.s)/r.r}
+ const lv=r.gain*Math.min(1,v*2.6)*(.92+Math.random()*.16)*(mu?.6:1),a=Math.max(.002,r.att),su=Math.pow(10,-r.sus/200),off=t+Math.max(.05,d),rel=mu?.06:Math.max(.15,Math.min(1.4,r.rel));
+ env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(lv,t+a);if(su<.999)env.gain.exponentialRampToValueAtTime(Math.max(.0001,lv*su),t+a+Math.max(.02,r.dec));
+ rl.gain.setValueAtTime(1,off);rl.gain.exponentialRampToValueAtTime(.001,off+rel);src.connect(env);env.connect(rl);
+ const pn=c.createStereoPanner?c.createStereoPanner():null;if(pn){pn.pan.value=r.pan;rl.connect(pn);pn.connect(bus())}else rl.connect(bus());src.start(t);src.stop(off+rel+.05)}
+const idb=()=>new Promise((ok,no)=>{const q=indexedDB.open('bo-sf',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+const idbOp=async(mode,fn)=>{const d=await idb();return new Promise((ok,no)=>{const t=d.transaction('f',mode),q=fn(t.objectStore('f'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)})};
+async function sfLoad(kind,buf,name,keep){const p=sfParse(buf);SF[kind]=p;SFI[kind]=name+' ('+p.regions.length+' amostras)';if(keep){try{await idbOp('readwrite',s=>s.put({name,buf},'sf_'+kind))}catch(e){SFM='Carregado, mas este navegador não conseguiu guardar o arquivo para a próxima vez.'}}}
+async function sfInit(){for(const[k]of SFK){try{const r=await idbOp('readonly',s=>s.get('sf_'+k));if(r)await sfLoad(k,r.buf,r.name,false)}catch(e){}}try{const r=await idbOp('readonly',s=>s.get('sf_arp'));if(r)await arpLoad(r.buf,r.name,false)}catch(e){}for(const[k]of SFK){if(SF[k])continue;try{const r=await fetch(k+'.sf2');if(r.ok){const b=await r.arrayBuffer();if(b.byteLength>2000)await sfLoad(k,b,k+'.sf2 (da pasta do app)',false)}}catch(e){}}sfRefresh()}
+const sfRefresh=()=>{try{if(TAB==='escola'&&(ES.sec==='solos'||ES.sec==='arpejos'))esRender();else if(TAB==='lessons'&&!L)home()}catch(e){}};
+function sfBox(card){return `<div class="sfb${card?' card':''}"><b>Sons reais (SoundFont .sf2)</b><p class="hint">Opcional: troca o som sintetizado por amostras reais. O arquivo fica guardado só neste aparelho.</p>${SFK.map(([k,n])=>`<div class="row"><span style="flex:1">${n}: <small class="hint">${SFI[k]||'sintetizado'}</small></span><button class="btn g" data-a="sfp" data-k="${k}">${SF[k]?'Trocar':'Carregar'}</button>${SF[k]?`<button class="btn g" data-a="sft" data-k="${k}">Ouvir</button><button class="btn g" data-a="sfd" data-k="${k}">Remover</button>`:''}</div>`).join('')}<div class="row"><span style="flex:1">Arpejos (loops): <small class="hint">${ARPN||'não carregado'}</small></span><button class="btn g" data-a="sfp" data-k="arp">${ARP?'Trocar':'Carregar'}</button>${ARP?'<button class="btn g" data-a="arpd">Remover</button>':''}</div><p class="hint" id="sfm">${SFM}</p><input type="file" id="sff" hidden></div>`}
+Object.assign(ACT,{sfp(e){SFT=e.dataset.k;const f=document.getElementById('sff');f&&f.click()},
+ sft(e){const k=e.dataset.k,c=ac(),N={cavaco:[62,67,71,74,71,67],violao:[40,45,50,55,59,64],teclado:[60,64,67,72,67,64]}[k],t=c.currentTime+.05;N.forEach((m,i)=>sfPlay(k,m,t+i*.22,1.4,.3))},
+ async sfd(e){const k=e.dataset.k;delete SF[k];delete SFI[k];try{await idbOp('readwrite',s=>s.delete('sf_'+k))}catch(x){}SFM='';sfRefresh()}});
+document.addEventListener('change',async e=>{if(e.target.id!=='sff'||!e.target.files[0])return;const f=e.target.files[0];SFM='Lendo o arquivo…';const m=document.getElementById('sfm');if(m)m.textContent=SFM;
+ try{const ab=await f.arrayBuffer();if(SFT==='arp')await arpLoad(ab,f.name,true);else await sfLoad(SFT,ab,f.name,true);if(!SFM.startsWith('Carregado,'))SFM='Pronto: '+f.name}catch(er){SFM='Não consegui usar esse arquivo: '+er.message}e.target.value='';sfRefresh()});
+sfInit();
+
 home();
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
